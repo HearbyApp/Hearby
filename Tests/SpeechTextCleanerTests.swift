@@ -24,6 +24,41 @@ final class SpeechTextCleanerTests: XCTestCase {
         XCTAssertEqual(clean("Try:\n```\nmake build"), "Try:\nCode block: 1 line.")
     }
 
+    /// Claude Code prints diffs without fences; this is one, as selected.
+    func testUnfencedCodeIsAnnounced() {
+        let selection = """
+        Update(HourTrue/Model/Store.swift)
+        Added 19 lines
+                data = d
+            }
+
+            // MARK: Backup
+
+            /// Everything HourTrue knows, as the same JSON it saves to disk.
+            func backupData() throws -> Data {
+                let encoder = JSONEncoder()
+                encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+                return try encoder.encode(storage)
+            }
+
+            func resetEverything() {
+                FocusService.shared.stopAll()
+                Task { await LiveActivityService.endAll() }
+        """
+        XCTAssertEqual(clean(selection), "Update(Hour True/Model/Store.swift)\nAdded 19 lines\nCode block: 12 lines.")
+    }
+
+    func testDiffLineNumbersCountAsCode() {
+        XCTAssertEqual(clean("Done:\n12 +    let a = 1\n13 +    let b = 2\n14 -    print(a)"), "Done:\nCode block: 3 lines.")
+    }
+
+    /// Two code-looking lines, or one call inside prose, are still read.
+    func testShortCodeAndProseAreStillRead() {
+        XCTAssertEqual(clean("Call it once:\nstore.save()\nThen quit."), "Call it once:\nstore.save()\nThen quit.")
+        let prose = "If you want it, ask.\nThe total is 5 = 2 + 3, roughly.\nfor example, this one."
+        XCTAssertEqual(clean(prose), prose)
+    }
+
     func testEmphasisMarkersAreRemoved() {
         XCTAssertEqual(
             clean("This is **bold**, *italic*, ***both***, ~~gone~~ and __under__."),

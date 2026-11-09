@@ -31,6 +31,8 @@ enum SpeechTextCleaner {
                     body.append(next)
                 }
                 if let summary = fence.summary(of: body) { output.append(summary) }
+            } else if let count = unfencedCodeLines(startingWith: line, in: &lines) {
+                output.append("Code block: \(count) lines.")
             } else {
                 output.append(cleanLine(line))
             }
@@ -66,6 +68,48 @@ enum SpeechTextCleaner {
                 ?? (language.count <= 12 && language.allSatisfy(\.isLetter) ? language : "")
             return name.isEmpty ? "Code block: \(lines)." : "Code block: \(lines) of \(name)."
         }
+    }
+
+    /// Code copied from a terminal or an editor has no fence: Claude Code
+    /// prints its diffs as bare lines. Three or more code-looking lines in a
+    /// row (blank lines allowed between them) are announced like a fence.
+    /// Fewer are left to be read, so a lone `ensureToday()` in a sentence
+    /// survives. On a match the run is consumed from `lines`.
+    private static func unfencedCodeLines(startingWith first: String, in lines: inout ArraySlice<String>) -> Int? {
+        guard looksLikeCode(first) else { return nil }
+        var count = 1
+        var end = lines.startIndex
+        var scan = lines.startIndex
+        while scan < lines.endIndex {
+            let line = lines[scan]
+            if line.trimmingCharacters(in: .whitespaces).isEmpty {
+                scan += 1
+            } else if looksLikeCode(line) {
+                count += 1
+                scan += 1
+                end = scan
+            } else {
+                break
+            }
+        }
+        guard count >= 3 else { return nil }
+        lines = lines[end...]
+        return count
+    }
+
+    /// One line of code, judged on its own. Each rule is a shape prose
+    /// almost never takes: a line ending in a brace or semicolon, a `//`
+    /// comment, `name = value`, a bare call like `store.save()`, or a
+    /// declaration keyword followed by code punctuation.
+    static func looksLikeCode(_ raw: String) -> Bool {
+        // Diff views prefix each line with its number, and sometimes + or -.
+        let s = Pattern.diffGutter.replacing(in: raw.trimmingCharacters(in: .whitespaces), with: "")
+        guard !s.isEmpty, !Pattern.bullet.isMatch(s), !Pattern.heading.isMatch(s) else { return false }
+        return Pattern.codeEnding.isMatch(s)
+            || Pattern.codeOpening.isMatch(s)
+            || Pattern.codeAssignment.isMatch(s)
+            || Pattern.codeCall.isMatch(s)
+            || (Pattern.codeKeyword.isMatch(s) && Pattern.codeSymbol.isMatch(s))
     }
 
     private static let languageNames: [String: String] = [
@@ -236,6 +280,14 @@ private enum Pattern {
     static let blockquote = rx(#"^(>\s?)+"#)
     static let bullet = rx(#"^[-*+•]\s+(?:\[[ xX]\]\s+)?(.*)$"#)
     static let numbered = rx(#"^(\d{1,3})[.)]\s+(.*)$"#)
+
+    static let diffGutter = rx(#"^\d{1,5}\s*[+-]?\s+"#)
+    static let codeEnding = rx(#"[{};]$|^[}\])]"#)
+    static let codeOpening = rx(#"^(//|/\*|\*/)"#)
+    static let codeAssignment = rx(#"^[A-Za-z_][\w.\[\]]* [-+*/]?= \S"#)
+    static let codeCall = rx(#"^(try |await )*[A-Za-z_][\w.]*\(.*\)$"#)
+    static let codeKeyword = rx(#"^(func|let|var|const|return|guard|if|else|for|while|switch|case|import|class|struct|enum|def|fn|pub|private|public|static|try|await|throw|elif|from|async)\b"#)
+    static let codeSymbol = rx(#"[(){}\[\]=;]|->|=>"#)
 
     static let keyHint = rx(#"\s*\((?:ctrl|cmd|shift|alt|option)\+\w+ to [^)]*\)"#, .caseInsensitive)
     static let inlineCode = rx(#"`([^`\n]+)`"#)
