@@ -187,6 +187,25 @@ int8 build of the original English-only model, 11 voices.
 voices of which only three are English, so it is a regression here despite
 the higher version number.
 
+## Read This Page
+
+⌃⌥R (or *Read This Page* in the popover) reads the article in the front
+Safari, Chrome, Edge, Brave, Arc or Vivaldi tab without the menus, ads and
+comments around it. `Hearby/PageReader.swift` runs Mozilla's
+[Readability](https://github.com/mozilla/readability) (the engine behind
+Firefox's Reader View, bundled as `Hearby/Resources/Readability.js`) and
+`Hearby/Resources/PageExtract.js` turns the result into paragraphs for the
+voice.
+
+It runs inside the user's own tab when the browser allows JavaScript from
+Apple Events, so logged-in and paywalled pages work. Otherwise it asks the
+browser only for the address and loads a private, off-screen copy, which
+can't see anything behind a login; the first time that happens Hearby
+explains the browser setting. Either way macOS asks once per browser for
+Automation access, which the hardened runtime only permits with the
+`com.apple.security.automation.apple-events` entitlement in
+`Hearby/Hearby.entitlements`.
+
 ## First run
 
 A menu-bar-only app that opens no window looks like a failed launch, so the

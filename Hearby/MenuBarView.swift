@@ -87,6 +87,12 @@ struct MenuBarView: View {
             Divider()
 
             Button {
+                Task { await PageReader.readFrontPage() }
+            } label: {
+                Label("Read This Page (⌃⌥R)", systemImage: "doc.richtext")
+            }
+
+            Button {
                 Task { await speech.speakClipboard() }
             } label: {
                 Label("Speak Clipboard (test)", systemImage: "doc.on.clipboard")
@@ -139,7 +145,7 @@ struct MenuBarView: View {
                 .font(.callout)
                 .disabled(!showHUD)
 
-            Text("Select text in any app, then press ⌃⌥S (speak) / ⌃⌥X (stop). Native apps also get right-click → Services → “Speak Selection”.")
+            Text("Select text in any app, then press ⌃⌥S (speak) / ⌃⌥X (stop). In Safari or Chrome, ⌃⌥R reads the whole article. Native apps also get right-click → Services → “Speak Selection”.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

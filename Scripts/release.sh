@@ -148,7 +148,9 @@ if [ -d "$SPARKLE" ]; then
   sign "$SPARKLE/Versions/B"
 fi
 
-sign "$APP"
+# The app's own entitlements, or re-signing drops them: without the Apple
+# Events one, "Read This Page" can't reach any browser.
+sign --entitlements Hearby/Hearby.entitlements "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
 
 echo "==> Building DMG"

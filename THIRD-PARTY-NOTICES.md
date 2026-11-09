@@ -78,6 +78,14 @@ source release the same way and update this section.
 
 Auto-update framework, embedded in the app bundle.
 
+### Readability — Apache License 2.0
+<https://github.com/mozilla/readability>
+
+`Hearby/Resources/Readability.js` is Mozilla's Readability 0.6.0 (the npm
+package `@mozilla/readability`), unmodified. It is the engine behind Firefox's
+Reader View; "Read This Page" runs it on the browser's front tab to find the
+article. Copyright (c) 2010 Arc90 Inc; the license header is kept in the file.
+
 ## Downloaded at first launch
 
 ### Kokoro-82M v1.0 — Apache License 2.0

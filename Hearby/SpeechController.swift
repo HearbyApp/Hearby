@@ -14,7 +14,13 @@ final class SpeechController: NSObject, ObservableObject {
     enum Phase { case idle, preparing, speaking }
 
     @Published private(set) var phase = Phase.idle
-    @Published var statusMessage = ""
+    @Published var statusMessage = "" {
+        didSet {
+            if !statusMessage.isEmpty {
+                PageReader.log.notice("Status: \(self.statusMessage, privacy: .public)")
+            }
+        }
+    }
 
     /// The text being read, one sentence per entry, and which one the voice
     /// is on. Drives the follow-along panel.
@@ -91,6 +97,24 @@ final class SpeechController: NSObject, ObservableObject {
     }
 
     // MARK: - Speaking
+
+    /// Shows "Getting ready…" while the text is still being fetched, as
+    /// "Read This Page" does while the article loads. Pass the token to
+    /// `isPreparing(_:)` before speaking: ⌃⌥X or a newer request in the
+    /// meantime means the fetched text is no longer wanted.
+    func beginPreparing() -> Int {
+        stop()
+        generation += 1
+        captionPieces = []
+        captionIndex = 0
+        statusMessage = ""
+        phase = .preparing
+        return generation
+    }
+
+    func isPreparing(_ token: Int) -> Bool {
+        token == generation && phase == .preparing
+    }
 
     func speak(_ text: String) async {
         stop() // a new selection always interrupts the previous one

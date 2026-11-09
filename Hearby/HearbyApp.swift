@@ -38,14 +38,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // so "Speak Selection" shows up without a logout.
         NSUpdateDynamicServices()
 
-        // Global hotkeys: ⌃⌥S speak selection, ⌃⌥X stop. These cover apps
-        // the Services menu can't reach (terminal TUIs, VS Code/Electron).
+        // Global hotkeys: ⌃⌥S speak selection, ⌃⌥R read the browser's page,
+        // ⌃⌥X stop. These cover apps the Services menu can't reach (terminal
+        // TUIs, VS Code/Electron).
         hotKeys.onSpeak = { [weak self] in self?.speakCurrentSelection() }
+        hotKeys.onReadPage = { Task { @MainActor in await PageReader.readFrontPage() } }
         hotKeys.onStop = { Task { @MainActor in SpeechController.shared.stop() } }
         hotKeys.install()
         // Lets the hotkey fall back to a just-made copy when the frontmost
         // app has no readable selection (mouse-capturing terminal TUIs).
         Task { @MainActor in ClipboardWatcher.shared.start() }
+        // "Read This Page" from the menu still means the browser behind it.
+        Task { @MainActor in FrontmostApp.shared.start() }
 
         // Warm up the Kokoro sidecar in the background so the first
         // "Speak Selection" doesn't pay the model-load cost.

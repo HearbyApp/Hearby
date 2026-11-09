@@ -61,6 +61,10 @@ targets:
         # container work sandboxed) — flip this on + add entitlements for a
         # future Mac App Store build.
         ENABLE_APP_SANDBOX: false
+        # The hardened runtime blocks Apple Events to other apps without this
+        # entitlement, which "Read This Page" uses to ask the browser for its
+        # tab. Scripts/release.sh re-signs with the same file.
+        CODE_SIGN_ENTITLEMENTS: Hearby/Hearby.entitlements
       configs:
         # Debug stays single-arch so incremental builds don't pay for a
         # second slice; Release ships both.
@@ -97,9 +101,10 @@ targets:
         SUEnableAutomaticChecks: true
         # Daily. Sparkle spreads checks out; this is not a fixed 24h alarm.
         SUScheduledCheckInterval: 86400
-        # Shown in the Accessibility permission prompt. Without it macOS
-        # shows only the bundle name with no explanation of why.
-        NSAppleEventsUsageDescription: "Hearby reads the text you have selected so it can speak it aloud."
+        # Shown in the Automation prompt the first time "Read This Page" asks
+        # a browser for its tab. Without it macOS shows only the bundle name
+        # with no explanation of why.
+        NSAppleEventsUsageDescription: "Hearby asks your browser for the page you're on so it can read the article aloud."
         # ── The right-click Services entry ─────────────────────────────────
         # This is what makes "Speak Selection" appear in the right-click menu
         # (under Services) of nearly every macOS app when text is selected.

@@ -94,7 +94,8 @@ struct WelcomeView: View {
                 title: "Select text, then press ⌃⌥S",
                 detail: "⌃⌥X stops. This works in every app, including terminals "
                     + "and VS Code. In most native apps you can also right-click "
-                    + "and choose Services → Speak Selection."
+                    + "and choose Services → Speak Selection. In Safari or Chrome, "
+                    + "⌃⌥R reads the whole article without the ads and menus."
             )
 
             step(

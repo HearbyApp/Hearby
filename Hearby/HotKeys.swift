@@ -6,11 +6,12 @@ import Carbon.HIToolbox
 /// terminal TUIs that capture the mouse and Electron apps (VS Code) that
 /// never implement the macOS Services protocol.
 ///
-/// Defaults: ⌃⌥S = speak selection, ⌃⌥X = stop. Deliberately not ⌘⇧S —
+/// Defaults: ⌃⌥S = speak selection, ⌃⌥R = read the browser's page, ⌃⌥X = stop. Deliberately not ⌘⇧S —
 /// a global hotkey swallows its combo system-wide, and ⌘⇧S is Save As /
 /// Duplicate in many document apps.
 final class HotKeyManager {
     var onSpeak: (() -> Void)?
+    var onReadPage: (() -> Void)?
     var onStop: (() -> Void)?
 
     private var handlerRef: EventHandlerRef?
@@ -42,6 +43,7 @@ final class HotKeyManager {
 
         register(id: 1, keyCode: UInt32(kVK_ANSI_S))
         register(id: 2, keyCode: UInt32(kVK_ANSI_X))
+        register(id: 3, keyCode: UInt32(kVK_ANSI_R))
     }
 
     private func register(id: UInt32, keyCode: UInt32) {
@@ -60,6 +62,7 @@ final class HotKeyManager {
         switch id {
         case 1: onSpeak?()
         case 2: onStop?()
+        case 3: onReadPage?()
         default: break
         }
     }
