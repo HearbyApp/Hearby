@@ -22,35 +22,51 @@ enum SpeakingHUD {
 
     private static var panel: NSPanel?
     private static var subscription: AnyCancellable?
+    /// What the last update asked for. A fade-out that finishes after a
+    /// newer show must not take the panel away.
+    private static var wantsVisible = false
 
     static func install() {
         subscription = SpeechController.shared.$phase
             .removeDuplicates()
-            .sink { phase in
-                if phase == .idle || !UserDefaults.standard.bool(forKey: enabledKey, default: true) {
-                    hide()
-                } else {
-                    show()
-                }
-            }
+            .sink { phase in update(phase: phase) }
+    }
+
+    /// Also called when the reader window opens or closes: while it shows
+    /// the reading itself, the pill would only repeat it.
+    static func update(phase: SpeechController.Phase? = nil) {
+        let speech = SpeechController.shared
+        let phase = phase ?? speech.phase
+        let readerShowsIt = ReaderWindow.isVisible && speech.source == .reader
+        if phase == .idle || readerShowsIt || !UserDefaults.standard.bool(forKey: enabledKey, default: true) {
+            hide()
+        } else {
+            show()
+        }
     }
 
     private static func show() {
+        wantsVisible = true
         let panel = panel ?? makePanel()
         self.panel = panel
         position(panel)
-        guard !panel.isVisible else { return }
-        panel.alphaValue = 0
-        panel.orderFrontRegardless()
+        // Always animate back to opaque, even when already on screen: a stop
+        // followed at once by a new start (⌃⌥R's "Getting ready…", or ⌃⌥S
+        // pressed while speaking) hides and shows in one turn, and returning
+        // early here left the panel faded to nothing for the whole reading.
+        if !panel.isVisible {
+            panel.alphaValue = 0
+            panel.orderFrontRegardless()
+        }
         NSAnimationContext.runAnimationGroup { $0.duration = 0.15; panel.animator().alphaValue = 1 }
     }
 
     private static func hide() {
+        wantsVisible = false
         guard let panel, panel.isVisible else { return }
         NSAnimationContext.runAnimationGroup({ $0.duration = 0.2; panel.animator().alphaValue = 0 }) {
-            // A new phase may have shown it again while this faded out.
             Task { @MainActor in
-                if SpeechController.shared.phase == .idle { panel.orderOut(nil) }
+                if !wantsVisible { panel.orderOut(nil) }
             }
         }
     }
