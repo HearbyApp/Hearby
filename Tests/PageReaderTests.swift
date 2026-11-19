@@ -64,6 +64,13 @@ final class PageReaderTests: XCTestCase {
         }
         // The headline is read once, from the title, not again as the first heading.
         XCTAssertFalse(text.hasPrefix("Fire at Main Street"))
+
+        // The same article as blocks, for the reader window.
+        let blocks = try XCTUnwrap(extracted["blocks"] as? [[String: String]])
+        XCTAssertEqual(blocks.first?["k"], "p")
+        XCTAssertTrue(blocks.contains { $0["k"] == "h" && $0["t"] == "What crews found" })
+        XCTAssertTrue(blocks.contains { $0["k"] == "code" && $0["t"] == "line one\nline two" })
+        XCTAssertEqual(blocks.last?["k"], "code")
     }
 
     func testReportsHomePagesAsHavingNoArticle() async throws {

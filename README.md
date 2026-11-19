@@ -206,6 +206,17 @@ Automation access, which the hardened runtime only permits with the
 `com.apple.security.automation.apple-events` entitlement in
 `Hearby/Hearby.entitlements`.
 
+The article opens in the reader window (`Hearby/ReaderWindow.swift`),
+with the page's title, headings, paragraphs, lists and code laid out as on
+the page (`ReaderArticle` keeps each block). The sentence being spoken is
+highlighted and kept a third of the way down; clicking a sentence starts
+reading there; space pauses, ←/→ step a sentence and Esc closes. A strip
+down the right side (toggleable) shows the whole article in miniature with
+the visible part boxed, the way a code editor's minimap does. Highlighting
+is per sentence because Kokoro reports no word timings. The window stays
+open when reading ends, and while it is open Hearby shows a Dock icon so
+the window can't get lost behind the browser.
+
 ## First run
 
 A menu-bar-only app that opens no window looks like a failed launch, so the

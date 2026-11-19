@@ -145,7 +145,7 @@ struct MenuBarView: View {
                 .font(.callout)
                 .disabled(!showHUD)
 
-            Text("Select text in any app, then press ⌃⌥S (speak) / ⌃⌥X (stop). In Safari or Chrome, ⌃⌥R reads the whole article. Native apps also get right-click → Services → “Speak Selection”.")
+            Text("Select text in any app, then press ⌃⌥S (speak) / ⌃⌥X (stop). In Safari or Chrome, ⌃⌥R opens the article in a reader and reads it. Native apps also get right-click → Services → “Speak Selection”.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

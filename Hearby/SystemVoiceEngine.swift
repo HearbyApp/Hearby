@@ -78,6 +78,9 @@ final class SystemVoiceEngine: NSObject, SpeechEngine, AVSpeechSynthesizerDelega
         synthesizer.stopSpeaking(at: .immediate)
     }
 
+    func pause() { synthesizer.pauseSpeaking(at: .word) }
+    func resume() { synthesizer.continueSpeaking() }
+
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         resumeWaiter()
     }

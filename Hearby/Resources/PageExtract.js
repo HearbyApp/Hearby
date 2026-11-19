@@ -2,8 +2,9 @@
 //
 // Not a standalone script: PageReader.swift wraps Readability.js and this file
 // in one function, so this is that function's body and its `return` hands a
-// JSON string back to AppleScript or WKWebView: { title, text } on success,
-// { error } when the page has no article.
+// JSON string back to AppleScript or WKWebView: { title, text, blocks } on
+// success, { error } when the page has no article. `blocks` keeps the page's
+// structure for the reader window: [{ k: "h" | "p" | "li" | "code", t }].
 //
 // Readability is the engine behind Firefox's Reader View, the same one the
 // Distill extension uses. It returns the article as DOM rather than HTML
@@ -37,12 +38,13 @@ var BACK_MATTER = /^(references|notes|footnotes|citations|sources|bibliography|s
 var BACK_MATTER_CLASS = /(^|\s)(references|reflist|refbegin|footnotes?|citations?|navbox|catlinks|mw-editsection|infobox|hatnote|noprint)(\s|$)/i;
 var blocks = [];
 var line = "";
+var kind = "p";
 var done = false;
 
 function flush() {
   // Table cells end in ", " so a row reads as a list; drop the last one.
   var text = line.replace(/\s+/g, " ").replace(/[\s,]+$/, "").trim();
-  if (text) blocks.push(text);
+  if (text) blocks.push({ k: kind, t: text });
   line = "";
 }
 
@@ -60,11 +62,20 @@ function walk(node) {
     if (tag === "BR") { flush(); continue; }
     if (tag === "PRE") {
       flush();
-      blocks.push("```\n" + child.textContent.replace(/\n+$/, "") + "\n```");
+      blocks.push({ k: "code", t: child.textContent.replace(/^\n+|\n+$/g, "") });
       continue;
     }
     if (tag === "TD" || tag === "TH") { walk(child); line += ", "; continue; }
-    if (BLOCK.test(tag)) { flush(); walk(child); flush(); continue; }
+    if (BLOCK.test(tag)) {
+      flush();
+      var outer = kind;
+      if (/^H[1-6]$/.test(tag)) kind = "h";
+      else if (tag === "LI" || tag === "DT" || tag === "DD") kind = "li";
+      walk(child);
+      flush();
+      kind = outer;
+      continue;
+    }
     walk(child);
   }
 }
@@ -74,7 +85,7 @@ flush();
 
 // "See also" links, share prompts and author names trail many articles once
 // their heading is gone. Real paragraphs are longer than this.
-function isTrailingJunk(b) { return b.indexOf("```") !== 0 && b.split(" ").length < 8; }
+function isTrailingJunk(b) { return b.k !== "code" && b.t.split(" ").length < 8; }
 while (blocks.length && isTrailingJunk(blocks[blocks.length - 1])) blocks.pop();
 
 // A home page or section front simplifies to headlines, bylines and labels.
@@ -84,14 +95,18 @@ while (blocks.length && isTrailingJunk(blocks[blocks.length - 1])) blocks.pop();
 var total = 0;
 var prose = 0;
 blocks.forEach(function (b) {
-  if (b.indexOf("```") === 0) return; // a tutorial's code isn't a sign of a home page
-  total += b.length;
-  if (b.split(" ").length >= 25 || /[.!?…]["”’)]*$/.test(b)) prose += b.length;
+  if (b.k === "code") return; // a tutorial's code isn't a sign of a home page
+  total += b.t.length;
+  if (b.t.split(" ").length >= 25 || /[.!?…]["”’)]*$/.test(b.t)) prose += b.t.length;
 });
 if (!total || prose / total < 0.5) return JSON.stringify({ error: "no-article" });
 
 var title = (article.title || "").replace(/\s+/g, " ").trim();
 // Most articles repeat their headline as the first heading.
-if (title && blocks.length && blocks[0].toLowerCase() === title.toLowerCase()) blocks.shift();
+if (title && blocks.length && blocks[0].t.toLowerCase() === title.toLowerCase()) blocks.shift();
 
-return JSON.stringify({ title: title, text: blocks.join("\n\n") });
+// Code is fenced in the plain text so SpeechTextCleaner announces it.
+var text = blocks.map(function (b) {
+  return b.k === "code" ? "```\n" + b.t + "\n```" : b.t;
+}).join("\n\n");
+return JSON.stringify({ title: title, text: text, blocks: blocks });

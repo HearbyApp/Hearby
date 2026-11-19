@@ -4,7 +4,7 @@ import os
 
 /// "Read This Page" (⌃⌥R): simplifies the browser's front tab the way
 /// Firefox's Reader View does, with Mozilla's Readability bundled in the app,
-/// and reads the article aloud.
+/// and reads the article aloud in the reader window (ReaderWindow.swift).
 ///
 /// Two ways in, best first:
 /// 1. Run Readability inside the user's own tab over Apple Events. That sees
@@ -44,9 +44,10 @@ enum PageReader {
             return
         }
         switch outcome {
-        case .success(let text):
-            log.notice("Article found: \(text.count) characters")
-            await speech.speak(text)
+        case .success(let article):
+            log.notice("Article found: \(article.sentences.count) sentences in \(article.blocks.count) blocks")
+            ReaderWindow.show(article)
+            ReaderModel.shared.play(from: 0)
         case .failure(let failure):
             log.error("Gave up: \(failure.message, privacy: .public)")
             speech.stop()
@@ -71,7 +72,7 @@ enum PageReader {
         let message: String
     }
 
-    private static func extract(from browser: Browser) async -> Result<String, Failure> {
+    private static func extract(from browser: Browser) async -> Result<ReaderArticle, Failure> {
         guard let script = extractionScript else {
             return .failure(Failure(message: "Hearby is missing its page reader. Reinstall Hearby."))
         }
@@ -115,13 +116,18 @@ enum PageReader {
     }
 
     private struct Extracted: Decodable {
+        struct Block: Decodable {
+            let k: String
+            let t: String
+        }
         let title: String?
         let text: String?
+        let blocks: [Block]?
         let error: String?
     }
 
     private static func article(from json: String?, browser: Browser, inUsersTab: Bool)
-        -> Result<String, Failure>
+        -> Result<ReaderArticle, Failure>
     {
         let extracted = json.flatMap { try? JSONDecoder().decode(Extracted.self, from: Data($0.utf8)) }
         let body = extracted?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -134,7 +140,10 @@ enum PageReader {
             return .failure(Failure(message: message))
         }
         let title = extracted?.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return .success(title.isEmpty ? body : title + "\n\n" + body)
+        // Each block as the page had it, so the reader keeps the paragraphs.
+        let blocks = extracted?.blocks?.map { (k: $0.k, t: $0.t) }
+            ?? body.components(separatedBy: "\n\n").map { (k: "p", t: $0) }
+        return .success(ReaderArticle(title: title, source: browser.name, pageBlocks: blocks))
     }
 
     private static func notPermitted(_ browser: Browser) -> Failure {

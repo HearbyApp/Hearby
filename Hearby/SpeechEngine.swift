@@ -51,24 +51,7 @@ enum TextChunker {
     static func groupedChunks(
         from text: String, maxLength: Int = 400, firstChunkLength: Int = 100
     ) -> [[String]] {
-        let normalized = text.replacingOccurrences(of: "\r\n", with: "\n")
-        // Split on sentence enders and paragraph breaks, keeping the delimiter.
-        // A period ends a sentence only at the end of a word, so "github.com",
-        // "v1.0" and "3.5" stay whole, and not after a known abbreviation, so
-        // the voice doesn't pause between "Dr." and the name.
-        let characters = Array(normalized)
-        var sentences: [String] = []
-        var current = ""
-        for (i, ch) in characters.enumerated() {
-            current.append(ch)
-            let atWordEnd = i + 1 == characters.count || characters[i + 1].isWhitespace
-            guard ch == "\n" || (atWordEnd && endsSentence(current, with: ch)) else { continue }
-            let trimmed = current.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !trimmed.isEmpty { sentences.append(trimmed) }
-            current = ""
-        }
-        let tail = current.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !tail.isEmpty { sentences.append(tail) }
+        var sentences = sentences(in: text)
 
         // Merge short sentences up to the current limit for fewer seams, and
         // break any sentence too long for it at a clause or word boundary.
@@ -100,6 +83,69 @@ enum TextChunker {
         }
         if !buffer.isEmpty { result.append(buffer) }
         return result
+    }
+
+    /// Groups pieces that must stay whole (the reader window's sentences,
+    /// each one clickable) into chunks by the same growing limit as
+    /// `groupedChunks`. `lengths` are the pieces' lengths; each range is a
+    /// run of piece indices. A piece longer than the limit gets a chunk of
+    /// its own rather than being cut.
+    static func groups(
+        lengths: [Int], maxLength: Int = 400, firstChunkLength: Int = 100
+    ) -> [Range<Int>] {
+        var result: [Range<Int>] = []
+        var start = 0
+        var length = 0
+        for (index, pieceLength) in lengths.enumerated() {
+            let limit = min(maxLength, firstChunkLength << min(result.count, 16))
+            if index > start, length + pieceLength + 1 > limit {
+                result.append(start..<index)
+                start = index
+                length = 0
+            }
+            length += (index > start ? 1 : 0) + pieceLength
+        }
+        if start < lengths.count { result.append(start..<lengths.count) }
+        return result
+    }
+
+    /// `text` as sentences, split long ones included, each no longer than
+    /// `limit`: the clickable pieces of the reader window.
+    static func readablePieces(of text: String, limit: Int = 300) -> [String] {
+        sentences(in: text).flatMap { sentence -> [String] in
+            var rest = sentence
+            var pieces: [String] = []
+            while rest.count > limit {
+                let (head, tail) = splitHead(of: rest, limit: limit)
+                pieces.append(head)
+                rest = tail
+            }
+            if !rest.isEmpty { pieces.append(rest) }
+            return pieces
+        }
+    }
+
+    /// Splits on sentence enders and paragraph breaks, keeping the delimiter.
+    static func sentences(in text: String) -> [String] {
+        let normalized = text.replacingOccurrences(of: "\r\n", with: "\n")
+        // Split on sentence enders and paragraph breaks, keeping the delimiter.
+        // A period ends a sentence only at the end of a word, so "github.com",
+        // "v1.0" and "3.5" stay whole, and not after a known abbreviation, so
+        // the voice doesn't pause between "Dr." and the name.
+        let characters = Array(normalized)
+        var sentences: [String] = []
+        var current = ""
+        for (i, ch) in characters.enumerated() {
+            current.append(ch)
+            let atWordEnd = i + 1 == characters.count || characters[i + 1].isWhitespace
+            guard ch == "\n" || (atWordEnd && endsSentence(current, with: ch)) else { continue }
+            let trimmed = current.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty { sentences.append(trimmed) }
+            current = ""
+        }
+        let tail = current.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !tail.isEmpty { sentences.append(tail) }
+        return sentences
     }
 
     /// Periods that do not end a sentence. A miss only costs a pause, so this

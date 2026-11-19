@@ -14,6 +14,12 @@ final class SpeechController: NSObject, ObservableObject {
     enum Phase { case idle, preparing, speaking }
 
     @Published private(set) var phase = Phase.idle
+    @Published private(set) var isPaused = false
+
+    /// Who asked for the speech now playing. The reader window highlights
+    /// and follows only its own reading, not a ⌃⌥S read started over it.
+    enum Source { case selection, reader }
+    @Published private(set) var source = Source.selection
     @Published var statusMessage = "" {
         didSet {
             if !statusMessage.isEmpty {
@@ -116,39 +122,68 @@ final class SpeechController: NSObject, ObservableObject {
         token == generation && phase == .preparing
     }
 
-    func speak(_ text: String) async {
-        stop() // a new selection always interrupts the previous one
-
-        // Every way of asking for speech (hotkey, Services, clipboard) comes
-        // through here, so this is the one place the trial is enforced.
+    /// Every way of asking for speech (hotkey, Services, clipboard, the
+    /// reader) comes through here, so this is the one place the trial is
+    /// enforced.
+    private func mayStartSpeaking() -> Bool {
         Licensing.shared.refresh()
         guard Licensing.shared.allowsSpeaking else {
             statusMessage = "Your trial has ended."
             LicenseWindow.show()
-            return
+            return false
         }
+        return true
+    }
+
+    func speak(_ text: String) async {
+        stop() // a new selection always interrupts the previous one
+        guard mayStartSpeaking() else { return }
 
         // Markdown, code fences and terminal glyphs are written for the eye.
         // Clean once here so Kokoro and the system voice hear the same text.
         let text = SpeechTextCleaner.clean(text)
         let groups = TextChunker.groupedChunks(from: text)
         guard !groups.isEmpty else { return }
-        let chunks = groups.map { $0.joined(separator: " ") }
-        let pieces = groups.flatMap { $0 }
         // Which entries of `pieces` each chunk is made of.
         var pieceRanges: [Range<Int>] = []
         for group in groups {
             let start = pieceRanges.last?.upperBound ?? 0
             pieceRanges.append(start..<start + group.count)
         }
+        source = .selection
+        start(pieces: groups.flatMap { $0 }, chunks: pieceRanges)
+    }
+
+    /// Reads the reader window's sentences, already cleaned for speech,
+    /// starting at `index`. Each sentence stays whole so the highlight and
+    /// click-to-start line up with the page.
+    func speakReader(_ pieces: [String], from index: Int) async {
+        stop()
+        guard mayStartSpeaking(), pieces.indices.contains(index) else { return }
+        let lengths = pieces[index...].map(\.count)
+        let chunks = TextChunker.groups(lengths: lengths)
+            .map { ($0.lowerBound + index)..<($0.upperBound + index) }
+        source = .reader
+        start(pieces: pieces, chunks: chunks)
+    }
+
+    /// Plays `chunks` (runs of indices into `pieces`) in order. The caption
+    /// index counts from the start of `pieces`, so a reading that starts
+    /// partway through still reports positions in the whole text.
+    private func start(pieces: [String], chunks pieceRanges: [Range<Int>]) {
+        guard let first = pieceRanges.first else { return }
+        let chunks = pieceRanges.map { range in
+            pieces[range].filter { !$0.isEmpty }.joined(separator: " ")
+        }
         captionPieces = pieces
-        captionIndex = 0
+        captionIndex = first.lowerBound
         let engine = activeEngine
         let voice = self.voice
         let speed = self.speed
         generation += 1
         let run = generation
         phase = .preparing
+        isPaused = false
         statusMessage = ""
 
         speakTask = Task { [weak self] in
@@ -157,10 +192,12 @@ final class SpeechController: NSObject, ObservableObject {
 
             // Engines that play audio themselves (system voices):
             if let system = engine as? SystemVoiceEngine {
-                let starts = CaptionTiming.starts(of: pieces, in: text)
+                let spoken = Array(pieces[first.lowerBound...])
+                let text = spoken.joined(separator: "\n")
+                let starts = CaptionTiming.starts(of: spoken, in: text)
                 system.onWillSpeak = { [weak self] location in
                     guard let self, run == self.generation else { return }
-                    let index = starts.lastIndex { $0 <= location } ?? 0
+                    let index = first.lowerBound + (starts.lastIndex { $0 <= location } ?? 0)
                     if self.captionIndex != index { self.captionIndex = index }
                 }
                 self.phase = .speaking
@@ -178,6 +215,7 @@ final class SpeechController: NSObject, ObservableObject {
             let producer = Task.detached(priority: .userInitiated) {
                 for (index, chunk) in chunks.enumerated() {
                     guard !Task.isCancelled else { break }
+                    guard !chunk.isEmpty else { continue }
                     do {
                         if let wav = try await engine.synthesize(text: chunk, voice: voice, speed: speed) {
                             output.yield((index, wav))
@@ -201,6 +239,7 @@ final class SpeechController: NSObject, ObservableObject {
     private func finish(_ run: Int) {
         guard run == generation else { return }
         phase = .idle
+        isPaused = false
         speakTask = nil
     }
 
@@ -212,7 +251,9 @@ final class SpeechController: NSObject, ObservableObject {
                 p.delegate = self
                 self.player = p
                 self.playbackContinuation = continuation
-                p.play()
+                // Paused before the first audio was ready: hold it until
+                // resume() starts the player.
+                if !self.isPaused { p.play() }
                 self.followCaptions(pieces)
             } catch {
                 self.statusMessage = "Playback failed: \(error.localizedDescription)"
@@ -248,6 +289,20 @@ final class SpeechController: NSObject, ObservableObject {
         playbackContinuation?.resume()
         playbackContinuation = nil
         phase = .idle
+        isPaused = false
+    }
+
+    func togglePause() {
+        guard phase != .idle else { return }
+        if isPaused {
+            isPaused = false
+            player?.play()
+            system.resume()
+        } else {
+            isPaused = true
+            player?.pause()
+            system.pause()
+        }
     }
 
     /// Handy for testing without a Services invocation.

@@ -92,6 +92,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Clicking the Dock icon, which shows only while the reader is open.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        ReaderWindow.bringToFront()
+        return true
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         SpeechController.shared.shutdown()
     }

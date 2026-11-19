@@ -95,7 +95,7 @@ struct WelcomeView: View {
                 detail: "⌃⌥X stops. This works in every app, including terminals "
                     + "and VS Code. In most native apps you can also right-click "
                     + "and choose Services → Speak Selection. In Safari or Chrome, "
-                    + "⌃⌥R reads the whole article without the ads and menus."
+                    + "⌃⌥R opens the whole article in a reader and reads it to you."
             )
 
             step(
