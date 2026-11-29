@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearby: listen to your AI instead of reading it</title>
+<meta name="description" content="Hearby reads Claude Code, Cursor and terminal output aloud on your Mac. It skips the asterisks, backticks and code dumps, and your text never leaves your computer. $19 once.">
+<meta property="og:title" content="Hearby: listen to your AI instead of reading it">
+<meta property="og:description" content="Select a reply, press ⌃⌥S, hear what it means. On-device, private, $19 once.">
+<meta property="og:image" content="https://hearby.app/assets/hearby-demo-poster_2026-10-13_v1.0.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/hearby-icon_v1.0.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F4F3F9;
+    --paper-deep: #E9E7F3;
+    --ink: #1D1B2E;
+    --muted: #625F78;
+    --rule: #D6D3E6;
+    --violet: #5B3FD6;
+    --violet-ink: #4429B8;
+    --mint: #4FE3B7;
+    --mint-soft: #C9F6E8;
+    --noise: #D9364A;
+    --noise-soft: #FBE1E5;
+    --term: #1F1C33;
+    --term-line: #2C2848;
+    --term-text: #E4E1F5;
+    --term-dim: #8F8AAE;
+    --term-code: #B7A6FF;
+    --radius-l: 18px;
+    --radius-s: 8px;
+    --sans: "Familjen Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 18px/1.55 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--violet-ink); text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+  .narrow { max-width: 680px; }
+  kbd {
+    font: 500 0.82em var(--mono);
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    padding: 1px 7px;
+    white-space: nowrap;
+  }
+
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- nav ---------- */
+  .nav { display: flex; align-items: center; justify-content: space-between; padding-top: 20px; padding-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 22px; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+  .brand img { width: 34px; height: 34px; }
+  .nav-links { display: flex; gap: 28px; align-items: center; font-size: 16px; }
+  .nav-links a:not(.button) { color: var(--muted); text-decoration: none; }
+  .nav-links a:not(.button):hover { color: var(--ink); }
+
+  .button {
+    display: inline-flex; align-items: center; justify-content: center;
+    font: 600 16px/1 var(--sans);
+    padding: 14px 22px;
+    border-radius: 999px;
+    border: 0;
+    background: var(--violet);
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .button:hover { background: var(--violet-ink); }
+  .button.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .button.quiet:hover { background: var(--ink); color: var(--paper); }
+  .button.small { padding: 10px 16px; font-size: 15px; }
+
+  /* ---------- hero ---------- */
+  .hero { padding-top: 56px; padding-bottom: 40px; }
+  .hero h1 {
+    font-size: clamp(2.6rem, 6.4vw, 5rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+    margin: 0 0 24px;
+    max-width: 14ch;
+  }
+  .hero .lede { font-size: clamp(1.1rem, 1.6vw, 1.3rem); color: var(--muted); max-width: 40ch; margin: 0 0 32px; }
+  .hero .lede strong { color: var(--ink); font-weight: 600; }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; align-items: end; }
+  .hero-aside { border-left: 1.5px solid var(--rule); padding-left: 28px; color: var(--muted); font-size: 16px; }
+  .hero-aside p { margin: 0 0 14px; }
+  .hero-aside p:last-child { margin: 0; }
+  .hero-aside b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- waitlist ---------- */
+  .waitlist { display: flex; gap: 10px; flex-wrap: wrap; max-width: 520px; }
+  .waitlist input {
+    flex: 1 1 240px;
+    font: 400 17px var(--sans);
+    padding: 13px 18px;
+    border-radius: 999px;
+    border: 1.5px solid var(--rule);
+    background: #fff;
+    color: var(--ink);
+  }
+  .waitlist input:focus-visible { outline: none; border-color: var(--violet); box-shadow: 0 0 0 3px rgba(91,63,214,.18); }
+  .fine { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
+  .done { display: none; max-width: 520px; }
+  .done.show { display: block; }
+  .done h3 { margin: 0 0 6px; font-size: 20px; }
+  .done p { margin: 0 0 12px; color: var(--muted); font-size: 16px; }
+  .use-options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .use-options button {
+    font: 500 14px var(--sans); padding: 8px 14px; border-radius: 999px;
+    border: 1.5px solid var(--rule); background: #fff; color: var(--ink); cursor: pointer;
+  }
+  .use-options button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .preview-note { display: none; font-size: 13px; color: var(--noise); margin-top: 10px; }
+  .preview-note.show { display: block; }
+
+  /* ---------- the demo ---------- */
+  .demo { padding: 24px 0 88px; }
+  .demo-frame {
+    background: var(--term);
+    border-radius: var(--radius-l);
+    color: var(--term-text);
+    overflow: hidden;
+    box-shadow: 0 30px 60px -30px rgba(40, 24, 110, .45);
+  }
+  .term-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--term-line);
+    font: 400 12px var(--mono); color: var(--term-dim);
+  }
+  .term-bar i { width: 11px; height: 11px; border-radius: 50%; background: #3B3658; display: inline-block; }
+  .term-bar span { margin-left: 10px; }
+  .terminal {
+    margin: 0; padding: 22px 26px 26px;
+    font: 400 13.5px/1.75 var(--mono);
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .terminal .ln { display: block; padding: 0 10px; margin: 0 -10px; border-radius: 6px; transition: background-color .2s; }
+  .terminal .ln.live { background: rgba(79, 227, 183, .14); }
+  .terminal.raw-mode .ln.live { background: rgba(217, 54, 74, .2); }
+  .t-dim { color: var(--term-dim); }
+  .t-mark { color: var(--mint); }
+  .t-code { color: var(--term-code); }
+  .t-sym { color: #FF8FA0; }
+  .t-head { color: #fff; font-weight: 500; }
+  .t-link { color: #8CC8FF; }
+
+  .lanes { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--term-line); }
+  .lane { padding: 22px 26px 26px; }
+  .lane + .lane { border-left: 1px solid var(--term-line); }
+  .lane-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .play {
+    width: 46px; height: 46px; flex: 0 0 46px;
+    border-radius: 50%; border: 0; cursor: pointer;
+    display: grid; place-items: center;
+    background: var(--term-text); color: var(--term);
+  }
+  .lane.hearby .play { background: var(--mint); }
+  .play svg { width: 16px; height: 16px; }
+  .play .i-pause { display: none; }
+  .play[aria-pressed="true"] .i-play { display: none; }
+  .play[aria-pressed="true"] .i-pause { display: block; }
+  .lane-title { font: 600 17px/1.2 var(--sans); margin: 0; color: #fff; }
+  .lane-sub { font-size: 14px; color: var(--term-dim); margin: 2px 0 0; }
+  .clock { margin-left: auto; font: 400 13px var(--mono); color: var(--term-dim); white-space: nowrap; }
+  .meter { height: 3px; background: var(--term-line); border-radius: 3px; overflow: hidden; margin-bottom: 16px; }
+  .meter b { display: block; height: 100%; width: 0; background: var(--term-text); }
+  .lane.hearby .meter b { background: var(--mint); }
+  .meter.scale-raw { width: 100%; }
+  .transcript { font-size: 16px; line-height: 1.6; color: #A9A4C8; margin: 0; }
+  .transcript .w { transition: color .12s; }
+  .transcript .w.said { color: #fff; }
+  .transcript .w.noise { color: rgba(255, 143, 160, .55); }
+  .transcript .w.noise.said { color: #FF8FA0; }
+  .lane.hearby .transcript .w.said { color: #fff; background: rgba(79, 227, 183, .22); border-radius: 3px; box-shadow: 0 0 0 1px rgba(79,227,183,.22); }
+
+  .demo-caption {
+    display: grid; grid-template-columns: auto 1fr; gap: 6px 28px; align-items: baseline;
+    margin-top: 28px;
+  }
+  .demo-caption .figure { font-size: clamp(2.2rem, 4.6vw, 3.4rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
+  .demo-caption .figure s { text-decoration-color: var(--noise); text-decoration-thickness: 3px; color: var(--muted); font-weight: 500; }
+  .demo-caption p { margin: 0; color: var(--muted); max-width: 54ch; font-size: 17px; }
+
+  /* ---------- sections ---------- */
+  section.block { padding: 88px 0; border-top: 1.5px solid var(--rule); }
+  .block h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 20px; max-width: 18ch; }
+  .block .intro { color: var(--muted); font-size: 19px; margin: 0 0 40px; max-width: 58ch; }
+  .split { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 64px; align-items: start; }
+
+  /* what you see / what you hear */
+  .rewrites { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .rewrites caption { text-align: left; color: var(--muted); font-size: 15px; padding-bottom: 12px; }
+  .rewrites th { text-align: left; font-weight: 600; font-size: 15px; color: var(--muted); padding: 0 0 10px; border-bottom: 1.5px solid var(--ink); }
+  .rewrites td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .rewrites td:first-child { font: 400 13px/1.6 var(--mono); color: var(--violet-ink); width: 50%; overflow-wrap: anywhere; }
+  .rewrites td:last-child { font-weight: 500; }
+  .rewrites .silence { color: var(--muted); font-weight: 400; font-style: italic; }
+
+  .works-in { margin-top: 28px; color: var(--muted); font-size: 16px; }
+  .works-in b { color: var(--ink); font-weight: 600; }
+
+  /* privacy */
+  .privacy { background: var(--ink); color: var(--paper); border-top: 0; }
+  .privacy h2 { color: #fff; }
+  .privacy .intro { color: #BDB9D3; }
+  .flow { display: grid; gap: 14px; }
+  .flow-row { display: grid; grid-template-columns: 9.5rem 1fr; gap: 18px; align-items: center; padding: 18px 0; border-bottom: 1px solid #36324F; }
+  .flow-row:first-child { border-top: 1px solid #36324F; }
+  .flow-row h3 { margin: 0; font-size: 16px; font-weight: 600; color: #fff; }
+  .path { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; color: #BDB9D3; }
+  .path span { padding: 5px 11px; border-radius: 999px; border: 1px solid #4A4566; white-space: nowrap; }
+  .path .away { border-color: var(--noise); color: #FFB3BE; }
+  .path .home { border-color: var(--mint); color: var(--mint); }
+  .path i { font-style: normal; color: #6E6A8C; }
+  .wifi-test { margin-top: 36px; font-size: 19px; color: #fff; }
+  .privacy kbd { background: #2C2848; border-color: #4A4566; color: #fff; }
+  .private-list { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 32px; color: #D7D4EA; font-size: 17px; }
+  .private-list li { padding: 10px 0; border-bottom: 1px solid #36324F; break-inside: avoid; }
+
+  /* pricing */
+  .price-compare { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid var(--ink); border-radius: var(--radius-l); overflow: hidden; background: #fff; }
+  .price-col { padding: 32px; }
+  .price-col + .price-col { border-left: 1.5px solid var(--ink); background: var(--paper-deep); }
+  .price-col h3 { margin: 0 0 8px; font-size: 18px; }
+  .amount { font-size: clamp(2.6rem, 5vw, 3.6rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1; margin: 0 0 6px; }
+  .amount small { font-size: 0.38em; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+  .price-col ul { margin: 22px 0 0; padding: 0; list-style: none; }
+  .price-col li { padding: 9px 0; border-top: 1px solid var(--rule); font-size: 16px; }
+  .price-note { margin-top: 18px; font-size: 14px; color: var(--muted); max-width: 70ch; }
+  .math { font-size: 20px; margin: 0 0 32px; max-width: 46ch; }
+
+  /* steps */
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; counter-reset: step; }
+  .steps li { counter-increment: step; border-top: 1.5px solid var(--ink); padding-top: 18px; }
+  .steps li::before { content: counter(step); display: block; font-size: 15px; font-weight: 600; color: var(--violet); margin-bottom: 10px; }
+  .steps h3 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.01em; }
+  .steps p { margin: 0; color: var(--muted); font-size: 16px; }
+
+  .specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 56px; border-top: 1px solid var(--rule); }
+  .specs div { padding: 18px 18px 0 0; }
+  .specs dt { font-weight: 600; font-size: 16px; }
+  .specs dd { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+
+  /* faq */
+  .faq details { border-bottom: 1px solid var(--rule); }
+  .faq details:first-of-type { border-top: 1px solid var(--rule); }
+  .faq summary {
+    cursor: pointer; list-style: none; padding: 20px 40px 20px 0; position: relative;
+    font-size: 19px; font-weight: 600;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; position: absolute; right: 4px; top: 16px; font-size: 26px; font-weight: 400; color: var(--violet); transition: transform .2s; }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details p { margin: 0 0 22px; color: var(--muted); max-width: 64ch; }
+
+  /* closing */
+  .closing { padding-top: 96px; padding-bottom: 96px; }
+  .closing h2 { font-size: clamp(2.2rem, 5vw, 3.8rem); letter-spacing: -0.035em; line-height: 1.02; margin: 0 0 18px; max-width: 16ch; }
+  .closing .lede { color: var(--muted); font-size: 19px; margin: 0 0 28px; }
+  footer { padding: 28px 0 48px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--rule); }
+  footer p { margin: 4px 0; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 900px) {
+    .hero-grid, .split { grid-template-columns: 1fr; gap: 36px; }
+    .hero-aside { border-left: 0; border-top: 1.5px solid var(--rule); padding: 22px 0 0; }
+    .lanes { grid-template-columns: 1fr; }
+    .lane + .lane { border-left: 0; border-top: 1px solid var(--term-line); }
+    .steps { grid-template-columns: 1fr; }
+    .specs { grid-template-columns: 1fr 1fr; }
+    .price-compare { grid-template-columns: 1fr; }
+    .price-col + .price-col { border-left: 0; border-top: 1.5px solid var(--ink); }
+    .nav-links a:not(.button) { display: none; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 17px; }
+    .wrap { padding-left: 16px; padding-right: 16px; }
+    .hero { padding-top: 28px; }
+    .nav .button.small { padding: 9px 14px; font-size: 14px; }
+    .terminal { padding: 18px 16px 20px; font-size: 12px; }
+    .lane { padding: 20px 16px 22px; }
+    .demo-caption { grid-template-columns: 1fr; }
+    .flow-row { grid-template-columns: 1fr; gap: 10px; }
+    .private-list { columns: 1; }
+    .specs { grid-template-columns: 1fr; }
+    .price-col { padding: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+
+  /* Recording mode for the demo video: just the player, larger. */
+  body.video-mode { background: var(--paper); zoom: 1.08; }
+  body.video-mode > header, body.video-mode > footer, body.video-mode main > :not(.demo) { display: none; }
+  body.video-mode .demo { padding: 40px 0; }
+  body.video-mode .demo-caption { display: none; }
+  .video-caption { display: none; }
+  body.video-mode .video-caption {
+    display: block; min-height: 2.1em; margin: 0 0 18px;
+    font-size: 40px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1;
+  }
+  body.video-mode .video-caption small { display: block; font-size: 22px; font-weight: 500; letter-spacing: 0; color: var(--muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<header class="wrap nav">
+  <a class="brand" href="#top" aria-label="Hearby home">
+    <img src="assets/hearby-icon_v1.0.png" alt="">Hearby
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#listen">Listen</a>
+    <a href="#terminal">For coders</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#pricing">Pricing</a>
+    <a class="button small" href="#join">Join the waitlist</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <h1>Your AI writes a lot. Listen to it instead.</h1>
+        <p class="lede">Select a reply in Claude Code, Cursor or any terminal and press <kbd>⌃⌥S</kbd>. Hearby reads it aloud in a natural voice and <strong>skips the asterisks, backticks and code dumps</strong>, so you hear what the reply actually says.</p>
+        <div id="join">
+          <form class="waitlist" data-form>
+            <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address" autocomplete="email">
+            <button class="button" type="submit">Join the waitlist</button>
+          </form>
+          <div class="done" data-done>
+            <h3>You're on the list.</h3>
+            <p>What will you mostly use Hearby for?</p>
+            <div class="use-options" data-uses></div>
+            <p class="preview-note" data-preview>Preview mode: no sign-up endpoint is configured yet, so this address was not saved.</p>
+          </div>
+          <p class="fine">$19 once, no subscription. Waitlist members get the launch price.</p>
+        </div>
+      </div>
+      <aside class="hero-aside" aria-label="At a glance">
+        <p><b>Runs on your Mac.</b> The voice model is on your computer, so your code and prompts are never uploaded.</p>
+        <p><b>Reads terminals.</b> Terminal, iTerm2, VS Code, Cursor, browsers: if you can select it, Hearby can read it.</p>
+        <p><b>Pay once.</b> $19, versus $139 a year for Speechify Premium.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="demo" id="listen" aria-labelledby="demo-title">
+    <div class="wrap">
+      <h2 id="demo-title" class="visually-hidden">Hear the difference</h2>
+      <p class="video-caption" data-video-caption aria-hidden="true"></p>
+      <div class="demo-frame">
+        <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>claude — ~/Projects/player</span></div>
+<pre class="terminal" id="terminal-view" aria-label="A Claude Code reply, as it appears in the terminal"><span class="ln t-dim" data-ln="0">&gt; fix the crash when the queue is empty</span><span class="ln" data-ln="1"><span class="t-mark">⏺</span> Fixed the crash in <span class="t-sym">`</span><span class="t-code">AudioPlayer.swift</span><span class="t-sym">`</span>. The <span class="t-sym">**`</span><span class="t-code">play()</span><span class="t-sym">`**</span> method was</span><span class="ln" data-ln="2">  force-unwrapping <span class="t-sym">`</span><span class="t-code">currentTrack</span><span class="t-sym">`</span> when the queue was empty.</span><span class="ln" data-ln="3"> </span><span class="ln t-head" data-ln="4"><span class="t-sym">##</span> Changes</span><span class="ln" data-ln="5"><span class="t-sym">-</span> Added a <span class="t-sym">`</span><span class="t-code">guard let</span><span class="t-sym">`</span> check before playback</span><span class="ln" data-ln="6"><span class="t-sym">-</span> Matched the pattern in <span class="t-sym">[</span>the AVFoundation docs<span class="t-sym">](</span><span class="t-link">https://developer.apple.com/documentation/avfoundation</span><span class="t-sym">)</span></span><span class="ln" data-ln="7"> </span><span class="ln" data-ln="8"><span class="t-sym">```</span><span class="t-dim">swift</span></span><span class="ln t-code" data-ln="9">guard let track = currentTrack else { return }</span><span class="ln" data-ln="10"><span class="t-sym">```</span></span><span class="ln" data-ln="11"> </span><span class="ln" data-ln="12">All 14 tests pass <span class="t-mark">✅</span></span></pre>
+        <div class="lanes">
+          <div class="lane raw" data-lane="raw">
+            <div class="lane-head">
+              <button class="play" type="button" aria-pressed="false" aria-label="Play the reply read as written">
+                <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
+                <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" fill="currentColor"/></svg>
+              </button>
+              <div>
+                <p class="lane-title">Read as written</p>
+                <p class="lane-sub">What a plain read-aloud tool hears</p>
+              </div>
+              <span class="clock" data-clock>0:48</span>
+            </div>
+            <div class="meter" aria-hidden="true"><b data-meter></b></div>
+            <p class="transcript" data-transcript></p>
+          </div>
+          <div class="lane hearby" data-lane="hearby">
+            <div class="lane-head">
+              <button class="play" type="button" aria-pressed="false" aria-label="Play the reply read by Hearby">
+                <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
+                <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" fill="currentColor"/></svg>
+              </button>
+              <div>
+                <p class="lane-title">Read by Hearby</p>
+                <p class="lane-sub">Same reply, same voice</p>
+              </div>
+              <span class="clock" data-clock>0:17</span>
+            </div>
+            <div class="meter" aria-hidden="true"><b data-meter></b></div>
+            <p class="transcript" data-transcript></p>
+          </div>
+        </div>
+      </div>
+      <div class="demo-caption">
+        <div class="figure"><s>48s</s> 17s</div>
+        <p>Same reply, same voice, generated on a Mac. Read as written, about two thirds of the time goes to symbols nobody needed to hear. Hearby says what the reply means and tells you a code block is there instead of spelling it out.</p>
+      </div>
+      <audio preload="none" data-audio="raw"><source src="assets/hearby-demo-raw_v1.0.m4a" type="audio/mp4"><source src="assets/hearby-demo-raw_v1.0.ogg" type="audio/ogg; codecs=opus"></audio>
+      <audio preload="none" data-audio="hearby"><source src="assets/hearby-demo-hearby_v1.0.m4a" type="audio/mp4"><source src="assets/hearby-demo-hearby_v1.0.ogg" type="audio/ogg; codecs=opus"></audio>
+    </div>
+  </section>
+
+  <section class="block" id="terminal">
+    <div class="wrap split">
+      <div>
+        <h2>Built for people who build with AI.</h2>
+        <p class="intro">You ask for a fix and get four screens back. You skim, miss the one line that mattered, and scroll up again. With Hearby you lean back, keep your eyes on the code, and let the explanation play.</p>
+        <p class="works-in">Works in <b>Terminal</b>, <b>iTerm2</b>, <b>VS Code</b>, <b>Cursor</b>, <b>Claude</b> and <b>ChatGPT</b> in the browser, Mail, PDFs and anywhere else you can select text. In terminals that capture the mouse, Hearby copies the selection for you and puts your clipboard back afterward.</p>
+      </div>
+      <table class="rewrites">
+        <caption>A few of the rewrites Hearby makes before it speaks</caption>
+        <thead><tr><th scope="col">On your screen</th><th scope="col">What you hear</th></tr></thead>
+        <tbody>
+          <tr><td>```swift … 40 lines … ```</td><td>“Code block: 40 lines of Swift.”</td></tr>
+          <tr><td>**`parseHTMLResponse()`**</td><td>“parse HTML Response”</td></tr>
+          <tr><td>/Users/you/Projects/app/src/main.swift</td><td>“main.swift”</td></tr>
+          <tr><td>[the docs](https://github.com/org/repo/blob/main/README.md)</td><td>“the docs”</td></tr>
+          <tr><td>| max_length | 400 |</td><td>“max length, 400.”</td></tr>
+          <tr><td>## Next steps</td><td>“Next steps.” and a pause</td></tr>
+          <tr><td>⌘⇧P</td><td>“Command Shift P”</td></tr>
+          <tr><td>⏺ ⎿ ✅</td><td class="silence">Nothing at all</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block privacy" id="privacy">
+    <div class="wrap split">
+      <div>
+        <h2>Your code never leaves your Mac.</h2>
+        <p class="intro">Most natural-sounding read-aloud apps make their voices in the cloud, so everything you listen to is sent to their servers first. That's a bad fit for a terminal full of client code. Hearby generates speech on your Mac's own processor. There is no account and no server to send text to.</p>
+        <p class="wifi-test">Try it: turn off Wi-Fi, select something, press <kbd>⌃⌥S</kbd>. It keeps talking.</p>
+      </div>
+      <div>
+        <div class="flow" role="list">
+          <div class="flow-row" role="listitem">
+            <h3>Cloud readers</h3>
+            <div class="path"><span>Your text</span><i>to</i><span class="away">their servers</span><i>to</i><span>audio</span></div>
+          </div>
+          <div class="flow-row" role="listitem">
+            <h3>Hearby</h3>
+            <div class="path"><span>Your text</span><i>to</i><span class="home">your Mac</span><i>to</i><span>audio</span></div>
+          </div>
+        </div>
+        <ul class="private-list" aria-label="Things you can safely have read aloud">
+          <li>Code under NDA</li>
+          <li>Logs with API keys</li>
+          <li>Unreleased features</li>
+          <li>Client contracts</li>
+          <li>Customer data in a diff</li>
+          <li>Confidential email</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="pricing">
+    <div class="wrap">
+      <h2>Pay once. Keep it.</h2>
+      <p class="math">Hearby costs less than one month of Speechify Premium billed monthly, and about seven weeks of it billed yearly.</p>
+      <div class="price-compare">
+        <div class="price-col">
+          <h3>Hearby</h3>
+          <p class="amount">$19 <small>one time</small></p>
+          <ul>
+            <li>Speech is generated on your Mac</li>
+            <li>Reads Markdown, code and terminal output cleanly</li>
+            <li>No account, no usage limits</li>
+            <li>Updates included</li>
+          </ul>
+        </div>
+        <div class="price-col">
+          <h3>Speechify Premium</h3>
+          <p class="amount">$139 <small>per year</small></p>
+          <ul>
+            <li>$29 a month if billed monthly</li>
+            <li>Renews every year</li>
+            <li>Built for articles, PDFs and books</li>
+          </ul>
+        </div>
+      </div>
+      <p class="price-note">Speechify Premium prices as published by Speechify in 2026. Speechify is a trademark of its owner and is not affiliated with Hearby.</p>
+    </div>
+  </section>
+
+  <section class="block" id="how">
+    <div class="wrap">
+      <h2>Three steps. No new habits.</h2>
+      <p class="intro">Hearby lives in your menu bar and stays out of the way until you press the shortcut.</p>
+      <ol class="steps">
+        <li><h3>Select text</h3><p>A Claude Code reply, a diff, an error log, a README. Anything you can highlight.</p></li>
+        <li><h3>Press <kbd>⌃⌥S</kbd></h3><p>Or right-click and choose Services, then Speak Selection. Speech starts in a second or two.</p></li>
+        <li><h3>Listen</h3><p>Keep working while it reads. <kbd>⌃⌥X</kbd> stops it, and a new selection replaces the old one.</p></li>
+      </ol>
+      <dl class="specs">
+        <div><dt>28 English voices</dt><dd>American and British, speed from 0.5× to 2×</dd></div>
+        <div><dt>Works offline</dt><dd>After a one-time voice download of about 350 MB</dd></div>
+        <div><dt>macOS 13 or later</dt><dd>Apple Silicon and Intel Macs</dd></div>
+        <div><dt>Menu bar app</dt><dd>No Dock icon, opens at login if you want</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="block faq" id="faq">
+    <div class="wrap narrow">
+      <h2>Questions</h2>
+      <details>
+        <summary>Isn't this already built into macOS?</summary>
+        <p>macOS has Speak Selection under Accessibility, and it reads exactly what you select, symbols included. Hearby uses a modern neural voice, understands Markdown and code, and has a shortcut that works in terminals.</p>
+      </details>
+      <details>
+        <summary>Does it work with Claude Code, Codex and Cursor?</summary>
+        <p>Yes. Select the reply in your terminal or editor and press <kbd>⌃⌥S</kbd>. Hearby works with any app that shows text, so it doesn't need a plugin for each tool.</p>
+      </details>
+      <details>
+        <summary>Will it read my code out loud?</summary>
+        <p>Not line by line. Hearby announces a code block and its length, like “Code block: 12 lines of Python,” and reads the explanation around it. Short inline code such as a function or file name is read as words.</p>
+      </details>
+      <details>
+        <summary>Is my text really private?</summary>
+        <p>Yes. The voice model runs on your Mac. Hearby connects to the internet only to download its voices once and to check for app updates. Nothing you select is sent anywhere.</p>
+      </details>
+      <details>
+        <summary>Is it a subscription?</summary>
+        <p>No. Hearby is $19 once, and that includes updates.</p>
+      </details>
+      <details>
+        <summary>Which Macs does it run on?</summary>
+        <p>Any Mac running macOS 13 Ventura or later, Apple Silicon or Intel. Voices are fastest on Apple Silicon.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="wrap closing">
+    <h2>Stop scrolling back up. Start listening.</h2>
+    <p class="lede">Join the waitlist and get Hearby at the launch price.</p>
+    <form class="waitlist" data-form>
+      <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address" autocomplete="email">
+      <button class="button" type="submit">Join the waitlist</button>
+    </form>
+    <div class="done" data-done><h3>You're on the list.</h3><p>We'll email you when Hearby is ready.</p></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Hearby is a Mac app for listening to text, made for people who read a lot of AI output.</p>
+    <p>© 2026 Hearby</p>
+  </div>
+</footer>
+
+<script>
+/* ---------------- waitlist ---------------- */
+// Where sign-ups are POSTed as JSON: {email, use?, source, referrer}.
+// Empty until a form service is chosen. While empty, the page says so
+// instead of pretending the address was saved.
+const WAITLIST_ENDPOINT = "";
+
+const USES = [
+  "Claude Code or other AI coding tools",
+  "Reading docs and articles",
+  "Proofreading my writing",
+  "Resting my eyes",
+  "Dyslexia or ADHD",
+  "Something else",
+];
+
+const params = new URLSearchParams(location.search);
+const source = params.get("utm_source") || params.get("ref") || "direct";
+let signedUpEmail = null;
+
+async function send(payload) {
+  if (!WAITLIST_ENDPOINT) { console.info("[waitlist preview]", payload); return true; }
+  const res = await fetch(WAITLIST_ENDPOINT, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+  });
+  return res.ok;
+}
+
+document.querySelectorAll("[data-form]").forEach(form => {
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const button = form.querySelector("button");
+    const email = form.email.value.trim();
+    button.disabled = true;
+    button.textContent = "Joining…";
+    try {
+      if (!(await send({ email, source, referrer: document.referrer || null }))) throw new Error("rejected");
+      signedUpEmail = email;
+      document.querySelectorAll("[data-form]").forEach(f => f.style.display = "none");
+      document.querySelectorAll("[data-done]").forEach(d => d.classList.add("show"));
+      if (!WAITLIST_ENDPOINT) document.querySelectorAll("[data-preview]").forEach(p => p.classList.add("show"));
+    } catch {
+      button.disabled = false;
+      button.textContent = "Couldn't join. Try again";
+    }
+  });
+});
+
+document.querySelectorAll("[data-uses]").forEach(box => {
+  USES.forEach(use => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = use;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => {
+      box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      if (signedUpEmail) send({ email: signedUpEmail, use, source }).catch(() => {});
+    });
+    box.appendChild(b);
+  });
+});
+
+/* ---------------- the comparison player ---------------- */
+// Sentence timings measured when the clips were generated (Kokoro, voice
+// "Heart", the voice Hearby ships). {Braces} mark words that exist only
+// because a symbol was read aloud. `lines` maps each sentence to the
+// terminal lines it came from.
+const DEMO = {
+  raw: { duration: 48.05, lines: [[1],[1,2],[4],[5],[6],[8],[9],[10],[12]], segments: [
+    {text:"{Black circle.} Fixed the crash in {backtick} AudioPlayer {dot} swift {backtick}.",start:0.0,end:4.203},
+    {text:"The {asterisk asterisk backtick} play {open parenthesis close parenthesis backtick asterisk asterisk} method was force-unwrapping {backtick} currentTrack {backtick} when the queue was empty.",start:4.483,end:15.32},
+    {text:"{Hash hash} Changes.",start:15.6,end:16.88},
+    {text:"{Dash.} Added a {backtick} guard let {backtick} check before playback.",start:17.16,end:20.637},
+    {text:"{Dash.} Matched the pattern in {open bracket} the AVFoundation docs {close bracket open parenthesis h t t p s colon slash slash developer dot apple dot com slash documentation slash a v foundation close parenthesis.}",start:20.917,end:35.936},
+    {text:"{Backtick backtick backtick} swift.",start:36.216,end:38.029},
+    {text:"guard let track {equals} currentTrack else {open brace} return {close brace.}",start:38.309,end:42.725},
+    {text:"{Backtick backtick backtick.}",start:43.005,end:44.563},
+    {text:"All 14 tests pass. {White heavy check mark.}",start:44.843,end:47.765}]},
+  hearby: { duration: 16.96, lines: [[1],[1,2],[4],[5],[6],[8,9,10],[12]], segments: [
+    {text:"Fixed the crash in Audio Player.swift.",start:0.0,end:2.411},
+    {text:"The play method was force-unwrapping current Track when the queue was empty.",start:2.691,end:6.509},
+    {text:"Changes.",start:6.789,end:7.728},
+    {text:"Added a guard let check before playback.",start:8.008,end:10.077},
+    {text:"Matched the pattern in the AV Foundation docs.",start:10.357,end:12.853},
+    {text:"Code block: 1 line of Swift.",start:13.133,end:14.904},
+    {text:"All 14 tests pass.",start:15.184,end:16.677}]},
+};
+
+const termLines = [...document.querySelectorAll("#terminal-view .ln")];
+const terminal = document.getElementById("terminal-view");
+const fmt = s => { const r = Math.round(s); return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, "0")}`; };
+
+const lanes = {};
+for (const [key, data] of Object.entries(DEMO)) {
+  const el = document.querySelector(`[data-lane="${key}"]`);
+  const transcript = el.querySelector("[data-transcript]");
+  const words = data.segments.map((seg, si) => {
+    const out = [];
+    // Split into plain and {noise} runs, then into words.
+    seg.text.split(/(\{[^}]*\})/).filter(Boolean).forEach(run => {
+      const noise = run.startsWith("{");
+      run.replace(/[{}]/g, "").trim().split(/\s+/).filter(Boolean).forEach(w => {
+        // Bare punctuation joins the word before it: "backtick." not "backtick ."
+        if (/^[.,;:!?]+$/.test(w) && out.length) { out[out.length - 1].textContent += w; return; }
+        const span = document.createElement("span");
+        span.className = "w" + (noise ? " noise" : "");
+        span.textContent = w;
+        transcript.append(transcript.childNodes.length ? " " : "", span);
+        out.push(span);
+      });
+    });
+    return out;
+  });
+  lanes[key] = {
+    key, data, el, words,
+    audio: document.querySelector(`[data-audio="${key}"]`),
+    button: el.querySelector(".play"),
+    clock: el.querySelector("[data-clock]"),
+    meter: el.querySelector("[data-meter]"),
+  };
+}
+
+// Renders a lane at time t (seconds). Driven by the audio clock when
+// playing, or by a scripted clock in video mode.
+function render(lane, t) {
+  const { data, words } = lane;
+  let live = -1;
+  data.segments.forEach((seg, i) => {
+    const n = words[i].length;
+    const p = t <= seg.start ? 0 : t >= seg.end ? 1 : (t - seg.start) / (seg.end - seg.start);
+    const said = Math.round(p * n);
+    words[i].forEach((w, j) => w.classList.toggle("said", j < said));
+    if (t >= seg.start && t < seg.end + 0.28) live = i;
+  });
+  const active = new Set(live >= 0 ? data.lines[live] : []);
+  termLines.forEach((ln, i) => ln.classList.toggle("live", active.has(i)));
+  terminal.classList.toggle("raw-mode", lane.key === "raw");
+  lane.meter.style.width = `${Math.min(100, (t / data.duration) * 100)}%`;
+  lane.clock.textContent = t > 0 ? `${fmt(t)} / ${fmt(data.duration)}` : fmt(data.duration);
+}
+
+function reset(lane) {
+  lane.audio.pause();
+  lane.audio.currentTime = 0;
+  lane.button.setAttribute("aria-pressed", "false");
+  lane.words.flat().forEach(w => w.classList.remove("said"));
+  lane.meter.style.width = "0%";
+  lane.clock.textContent = fmt(lane.data.duration);
+  termLines.forEach(ln => ln.classList.remove("live"));
+}
+
+let raf = 0;
+function tick(lane) {
+  render(lane, lane.audio.currentTime);
+  if (!lane.audio.paused && !lane.audio.ended) raf = requestAnimationFrame(() => tick(lane));
+}
+
+Object.values(lanes).forEach(lane => {
+  lane.button.addEventListener("click", async () => {
+    if (!lane.audio.paused) {
+      lane.audio.pause();
+      lane.button.setAttribute("aria-pressed", "false");
+      return;
+    }
+    Object.values(lanes).filter(l => l !== lane).forEach(reset);
+    cancelAnimationFrame(raf);
+    try {
+      await lane.audio.play();
+      lane.button.setAttribute("aria-pressed", "true");
+      tick(lane);
+    } catch {
+      lane.clock.textContent = "Couldn't load audio";
+    }
+  });
+  lane.audio.addEventListener("ended", () => {
+    lane.button.setAttribute("aria-pressed", "false");
+    render(lane, lane.data.duration);
+    termLines.forEach(ln => ln.classList.remove("live"));
+  });
+});
+
+/* ---------------- video mode ----------------
+   ?video=1 plays a scripted sequence with no audio, for screen recording:
+   the raw lane for RAW_CUT seconds, a beat, then the full Hearby lane.
+   The demo video's soundtrack is assembled to the same timeline. */
+const VIDEO = { leadIn: 1.0, rawCut: 12.0, gap: 2.5, tail: 3.0 };
+if (params.get("video") === "1") {
+  document.body.classList.add("video-mode");
+  const raw = lanes.raw, hb = lanes.hearby;
+  const caption = document.querySelector("[data-video-caption]");
+  const say = html => { if (caption.innerHTML !== html) caption.innerHTML = html; };
+  const hbStart = VIDEO.leadIn + VIDEO.rawCut + VIDEO.gap;
+  const hbEnd = hbStart + DEMO.hearby.duration;
+  window.__videoTimeline = { ...VIDEO, hbStart, total: hbEnd + VIDEO.tail };
+  const clearLines = () => termLines.forEach(ln => ln.classList.remove("live"));
+
+  // Draws the frame for time t (seconds). Stateless in t, so a recorder can
+  // render any moment exactly; the soundtrack is built to the same timeline.
+  window.videoFrame = t => {
+    if (t < VIDEO.leadIn) {
+      say("A Claude Code reply, read as written.");
+      clearLines();
+    } else if (t < VIDEO.leadIn + VIDEO.rawCut) {
+      say("A Claude Code reply, read as written.");
+      raw.button.setAttribute("aria-pressed", "true");
+      render(raw, t - VIDEO.leadIn);
+    } else if (t < hbStart) {
+      say("That was 12 of its 48 seconds.");
+      raw.button.setAttribute("aria-pressed", "false");
+      render(raw, VIDEO.rawCut);
+      raw.clock.textContent = `${fmt(VIDEO.rawCut)} / ${fmt(DEMO.raw.duration)}`;
+      clearLines();
+    } else if (t < hbEnd) {
+      say("The same reply, read by Hearby.");
+      hb.button.setAttribute("aria-pressed", "true");
+      render(hb, t - hbStart);
+    } else {
+      say("Hearby: listen to your AI instead.<small>Runs on your Mac. $19 once. hearby.app</small>");
+      hb.button.setAttribute("aria-pressed", "false");
+      render(hb, DEMO.hearby.duration);
+      clearLines();
+    }
+  };
+
+  // Real-time preview of the same sequence (open ?video=1 and call startVideo()).
+  window.startVideo = () => {
+    const t0 = performance.now();
+    const frame = () => {
+      const t = (performance.now() - t0) / 1000;
+      window.videoFrame(t);
+      if (t < window.__videoTimeline.total) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  };
+  window.videoFrame(0);
+}
+</script>
+</body>
+</html>

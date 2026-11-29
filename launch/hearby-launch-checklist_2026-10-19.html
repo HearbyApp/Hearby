@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hearby Launch Checklist</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one print column, sections in launch order, owner chip on every task */
+:root {
+  --paper: #fbfbf9;
+  --ink: #16191d;
+  --muted: #5d636b;
+  --rule: #d9dcd8;
+  --accent: #2f5d50;
+  --you: #2f5d50;
+  --claude: #7a4b1f;
+  --tyler: #3d4f8a;
+  --display: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Martian Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #15181b; --ink: #e9ebe8; --muted: #a2a8ae; --rule: #33383d;
+    --accent: #7fc0aa; --you: #7fc0aa; --claude: #e0a874; --tyler: #9fb0ea;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #15181b; --ink: #e9ebe8; --muted: #a2a8ae; --rule: #33383d;
+  --accent: #7fc0aa; --you: #7fc0aa; --claude: #e0a874; --tyler: #9fb0ea;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 15px/1.5 var(--display);
+}
+.page { max-width: 780px; margin: 0 auto; padding: 40px 20px 56px; }
+header { border-bottom: 2px solid var(--ink); padding-bottom: 16px; margin-bottom: 8px; }
+.eyebrow { font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: 34px; line-height: 1.1; margin: 8px 0 10px; text-wrap: balance; letter-spacing: -.01em; }
+.lede { margin: 0; color: var(--muted); max-width: 62ch; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 20px; margin: 18px 0 0; padding: 0; }
+.facts div { min-width: 0; }
+.facts dt { font: 500 10px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 3px 0 0; font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 16px 0 0; font-size: 13px; color: var(--muted); align-items: center; }
+section { margin-top: 30px; break-inside: auto; }
+h2 { display: flex; align-items: baseline; gap: 10px; font-size: 21px; margin: 0 0 4px; padding-top: 10px; border-top: 1px solid var(--rule); break-after: avoid; }
+h2 .n { font: 500 12px/1 var(--mono); color: var(--accent); }
+.why { margin: 0 0 10px; color: var(--muted); font-size: 14px; max-width: 66ch; }
+h3 { font: 600 12px/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin: 18px 0 6px; break-after: avoid; }
+ul.tasks { list-style: none; margin: 0; padding: 0; }
+ul.tasks li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: start; padding: 8px 0; border-bottom: 1px dotted var(--rule); break-inside: avoid; }
+ul.tasks li > div { min-width: 0; }
+.box { width: 16px; height: 16px; margin-top: 3px; border: 1.6px solid var(--ink); border-radius: 3px; display: inline-block; }
+input.box { appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; }
+input.box:checked { background: var(--accent); border-color: var(--accent); }
+input.box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.t { font-weight: 600; }
+.d { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+code { font: 12px/1.4 var(--mono); background: color-mix(in srgb, var(--rule) 45%, transparent); padding: 1px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+.who { font: 500 10px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; padding: 4px 6px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; margin-top: 2px; }
+.who.you { color: var(--you); } .who.claude { color: var(--claude); } .who.tyler { color: var(--tyler); }
+.note { border-left: 3px solid var(--accent); padding: 8px 12px; margin: 12px 0 0; font-size: 14px; background: color-mix(in srgb, var(--accent) 7%, transparent); break-inside: avoid; }
+.note b { font-weight: 600; }
+.flow { font: 12px/1.7 var(--mono); padding: 10px 12px; border: 1px solid var(--rule); border-radius: 4px; overflow-x: auto; white-space: pre; margin: 10px 0 0; }
+footer { margin-top: 40px; padding-top: 10px; border-top: 2px solid var(--ink); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font: 11px/1.4 var(--mono); color: var(--muted); }
+@media print {
+  @page { size: letter; margin: 0.6in 0.6in 0.7in; }
+  :root, :root[data-theme="dark"] {
+    --paper: #fff; --ink: #000; --muted: #444; --rule: #bbb;
+    --accent: #2f5d50; --you: #2f5d50; --claude: #7a4b1f; --tyler: #3d4f8a;
+    color-scheme: light;
+  }
+  body { font-size: 11pt; }
+  .page { max-width: none; padding: 0; }
+  h1 { font-size: 24pt; }
+  section { margin-top: 18pt; }
+  .new-page { break-before: page; }
+  input.box:checked { background: transparent; border-color: var(--ink); }
+  footer { margin-top: 24pt; border-top: 1px solid #000; break-inside: avoid; }
+  .note { background: none; }
+}
+@media (max-width: 480px) {
+  ul.tasks li { grid-template-columns: 22px 1fr; }
+  ul.tasks li .who { grid-column: 2; justify-self: start; }
+  h1 { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div class="eyebrow">Hearby · Launch plan</div>
+  <h1>Hearby Launch Checklist</h1>
+  <p class="lede">Everything between today and the first paid sale, across the Mac app, Stripe and the Lovable site. Work top to bottom; each section depends on the one before it.</p>
+  <dl class="facts">
+    <div><dt>Price</dt><dd>$19, one-time</dd></div>
+    <div><dt>Trial</dt><dd>7 days, full features</dd></div>
+    <div><dt>License</dt><dd>Signed key, checked offline</dd></div>
+    <div><dt>Current release</dt><dd>v0.3.0 (no license check)</dd></div>
+  </dl>
+  <div class="legend">
+    <span><span class="who you">You</span> Justin</span>
+    <span><span class="who claude">Claude</span> built in Claude Code</span>
+    <span><span class="who tyler">Tyler</span> Apple account holder</span>
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">00</span>Already done</h2>
+  <p class="why">For reference. Nothing to do here.</p>
+  <ul class="tasks">
+    <li><span class="box"></span><div><div class="t">Signed with Tyler's Developer ID and notarized by Apple</div><div class="d">Notarization profile <code>notary-profile</code> saved in your Keychain.</div></div><span class="who tyler">Tyler</span></li>
+    <li><span class="box"></span><div><div class="t">Repository public at github.com/HearbyApp/Hearby, history cleaned</div><div class="d">GPL v3 license, source for the voice library published as its own release.</div></div><span class="who claude">Claude</span></li>
+    <li><span class="box"></span><div><div class="t">v0.3.0 released with automatic updates working</div><div class="d">Requires macOS 13.4 or later.</div></div><span class="who claude">Claude</span></li>
+    <li><span class="box"></span><div><div class="t">Site updated: open source footer, FAQ, macOS 13.4, waitlist saving to a database</div></div><span class="who you">You</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Decisions and loose ends</h2>
+  <p class="why">Settle these first. Two of them change what gets built.</p>
+  <ul class="tasks">
+    <li><span class="box"></span><div><div class="t">Choose who collects sales tax and VAT</div><div class="d">Stripe plus Stripe Tax (you register and file where required), or a merchant of record that files for you for a few percent more per sale. Recommended for a solo $19 app: a merchant of record.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Decide the business name on receipts and bank statements</div><div class="d">Yourself as a sole proprietor, or an LLC. Stripe's account, tax ID and payouts follow this.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Set up a support email at hearby.app</div><div class="d">Example: <code>support@hearby.app</code>. Stripe and Apple both expect a working contact address.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Confirm the waitlist saves correctly</div><div class="d">Sign up once, pick a use, confirm one row in <code>waitlist_signups</code> with source and timestamp, and no duplicate on a second sign-up.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Listen-test numbers, dates and money</div><div class="d">Confirm they are read in English, not Mandarin.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Look over the follow-along text panel</div><div class="d">Position, size, highlight timing, and the on/off button. Report anything that looks wrong.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Check the welcome window opens on the Space you are using</div></div><span class="who you">You</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">02</span>Signing keys for licenses</h2>
+  <p class="why">One pair of keys. The private key creates licenses on the website; the public key, built into the app, can only check them.</p>
+  <ul class="tasks">
+    <li><span class="box"></span><div><div class="t">Generate the Ed25519 license key pair</div><div class="d">Private key saved to your Mac's Keychain as the backup copy. Never committed to the repository.</div></div><span class="who claude">Claude</span></li>
+    <li><span class="box"></span><div><div class="t">Add the private key to Lovable secrets</div><div class="d">Secret name <code>HEARBY_LICENSE_PRIVATE_KEY</code>. Paste it from Keychain Access; do not send it by email or chat.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Store a second backup of the private key</div><div class="d">A password manager entry. If it is lost, every future key would need a new app release to verify.</div></div><span class="who you">You</span></li>
+  </ul>
+  <div class="flow">Stripe checkout  →  webhook to hearby.app  →  site signs key with PRIVATE key
+                                     →  emails key to buyer
+Buyer pastes key into Hearby  →  app checks it with PUBLIC key  →  unlocked</div>
+</section>
+
+<section class="new-page">
+  <h2><span class="n">03</span>Mac app: trial and license</h2>
+  <p class="why">Released as v0.4.0. The app never contacts a server for licensing.</p>
+  <h3>Build</h3>
+  <ul class="tasks">
+    <li><span class="box"></span><div><div class="t">Trial clock</div><div class="d">First-launch date saved in the Keychain so reinstalling does not reset it. Notices if the Mac's clock is set backwards.</div></div><span class="who claude">Claude</span></li>
+    <li><span class="box"></span><div><div class="t">Trial status in the menu</div><div class="d">"Trial: 5 days left" with a Buy button that opens hearby.app.</div></div><span class="who claude">Claude</span></li>
+    <li><span class="box"></span><div><div class="t">Trial-ended behavior</div><div class="d">⌃⌥S shows "Your trial has ended" with Buy and Enter License Key, and reads nothing. Settings and Quit still work.</div></div><span class="who claude">Claude</span></li>
+    <li><span class="box"></span><div><div class="t">Enter License Key window</div><div class="d">Paste a key, see a clear error for a bad one, then "Licensed to name@email.com" in the menu.</div></div><span class="who claude">Claude</span></li>
+    <li><span class="box"></span><div><div class="t">Offline key check with the built-in public key</div><div class="d">Key saved in the Keychain. Unit tests for valid, edited, wrong-key and malformed keys.</div></div><span class="who claude">Claude</span></li>
+    <li><span class="box"></span><div><div class="t">Remove License Key option</div><div class="d">For moving to another Mac or testing.</div></div><span class="who claude">Claude</span></li>
+    <li><span class="box"></span><div><div class="t">Test key and expired-trial switch for testing</div><div class="d">A debug-only way to jump the trial forward. Not present in release builds.</div></div><span class="who claude">Claude</span></li>
+  </ul>
+  <h3>Release v0.4.0</h3>
+  <ul class="tasks">
+    <li><span class="box"></span><div><div class="t">Bump version to 0.4.0 and run the release script</div><div class="d"><code>./Scripts/release.sh "Developer ID Application: Tyler Brundage (DL7VYVNLS2)"</code> — tests, universal build, signing, notarization, update feed.</div></div><span class="who claude">Claude</span></li>
+    <li><span class="box"></span><div><div class="t">Approve keychain prompts when they appear</div><div class="d">Mac login password, then Always Allow. Keep the Mac unlocked while it waits on Apple.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Publish GitHub release v0.4.0 with Hearby.dmg and appcast.xml</div></div><span class="who claude">Claude</span></li>
+    <li><span class="box"></span><div><div class="t">Confirm a v0.3.0 install updates itself to v0.4.0</div><div class="d">Existing installs start their 7-day trial on update.</div></div><span class="who you">You</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Stripe</h2>
+  <p class="why">Do all of this in test mode first. Test and live mode have separate keys and webhook secrets.</p>
+  <h3>Account</h3>
+  <ul class="tasks">
+    <li><span class="box"></span><div><div class="t">Create the account and verify identity</div><div class="d">Legal name or LLC, tax ID, bank account for payouts.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Turn on two-factor sign-in</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Public details</div><div class="d">Business name Hearby, website hearby.app, support email, statement descriptor <code>HEARBY</code>.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Branding</div><div class="d">Hearby icon and accent color, so checkout and receipts look like the site.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Tax</div><div class="d">If using Stripe Tax: turn it on, set the product's tax code to downloadable software, and add registrations where required.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Turn on email receipts for successful payments and refunds</div></div><span class="who you">You</span></li>
+  </ul>
+  <h3>Product and webhook</h3>
+  <ul class="tasks">
+    <li><span class="box"></span><div><div class="t">Create product "Hearby" with a $19.00 one-time price</div><div class="d">Copy the price ID (starts with <code>price_</code>) for Lovable.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Add the webhook endpoint</div><div class="d">URL given by Lovable once the function exists. Event: <code>checkout.session.completed</code>. Copy the signing secret (starts with <code>whsec_</code>).</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Put Stripe keys into Lovable secrets</div><div class="d"><code>STRIPE_SECRET_KEY</code>, <code>STRIPE_WEBHOOK_SECRET</code>, <code>STRIPE_PRICE_ID</code>. Test-mode values first.</div></div><span class="who you">You</span></li>
+  </ul>
+</section>
+
+<section class="new-page">
+  <h2><span class="n">05</span>Lovable site</h2>
+  <p class="why">Claude writes the prompts; you paste them into Lovable.</p>
+  <h3>Payments and licenses</h3>
+  <ul class="tasks">
+    <li><span class="box"></span><div><div class="t">Write the Lovable prompts</div><div class="d">Checkout, webhook, key signing, emails, thank-you and resend pages, in the exact key format the app expects.</div></div><span class="who claude">Claude</span></li>
+    <li><span class="box"></span><div><div class="t">Checkout function</div><div class="d">Buy button opens Stripe Checkout for the $19 price; returns to <code>hearby.app/thanks</code>.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Webhook function</div><div class="d">Verifies the message came from Stripe, saves the purchase, signs the key, emails it. Ignores repeats of the same order.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t"><code>purchases</code> table</div><div class="d">Email, Stripe session ID, amount, date, license key. Visitors cannot read it.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Email sending from hearby.app</div><div class="d">An email service connected to Lovable, with the domain verified (DNS records), so keys do not land in spam.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Thank-you page</div><div class="d">Download button, three install steps, "Your key is on its way to your email".</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Resend my key page</div><div class="d">Enter an email; if it has a purchase, the key is emailed again. Never shows keys on screen.</div></div><span class="who you">You</span></li>
+  </ul>
+  <h3>Pages Stripe and buyers expect</h3>
+  <ul class="tasks">
+    <li><span class="box"></span><div><div class="t">Privacy policy</div><div class="d">The app sends nothing; the site keeps purchase and waitlist emails.</div></div><span class="who claude">Claude</span></li>
+    <li><span class="box"></span><div><div class="t">Terms of sale and refund policy</div><div class="d">For example, refunds within 30 days, no questions asked.</div></div><span class="who claude">Claude</span></li>
+    <li><span class="box"></span><div><div class="t">Support email in the footer</div></div><span class="who you">You</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Test everything in test mode</h2>
+  <p class="why">Stripe's test card is <code>4242 4242 4242 4242</code>, any future date, any CVC.</p>
+  <ul class="tasks">
+    <li><span class="box"></span><div><div class="t">Buy with the test card</div><div class="d">Thank-you page loads and the download works.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Key email arrives, not in spam</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Key unlocks the app</div><div class="d">Menu shows "Licensed to …" and speaking works.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Purchase row saved in the database</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Resend my key works</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Declined card shows a clear error and creates no key</div><div class="d">Test card <code>4000 0000 0000 0002</code>.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Refund from the Stripe dashboard sends the refund receipt</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Expired trial blocks speaking; entering the key unblocks it</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Fresh install on a second Mac or a new macOS user account</div><div class="d">Download, drag to Applications, open with no warnings, grant Accessibility, voice download, trial starts.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">If possible, an Intel Mac</div></div><span class="who you">You</span></li>
+  </ul>
+</section>
+
+<section class="new-page">
+  <h2><span class="n">07</span>Go live</h2>
+  <ul class="tasks">
+    <li><span class="box"></span><div><div class="t">Switch Stripe to live mode</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Replace the three Stripe secrets in Lovable with live values</div><div class="d">Create the live webhook endpoint and use its new <code>whsec_</code> secret.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Make one real $19 purchase yourself</div><div class="d">Confirm the key arrives and works, then refund it.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Replace waitlist buttons with "Buy Hearby, $19"</div><div class="d">Keep a "Try free for 7 days" download link next to it. The trial is the free part; the app is not free.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Email the waitlist</div><div class="d">Launch announcement with the price and download link.</div></div><span class="who you">You</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">08</span>First week after launch</h2>
+  <ul class="tasks">
+    <li><span class="box"></span><div><div class="t">Check Stripe daily for failed payments, disputes and refunds</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Answer support email within a day</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Write down the questions people ask</div><div class="d">They become FAQ entries and the next release's fixes.</div></div><span class="who you">You</span></li>
+    <li><span class="box"></span><div><div class="t">Have a lawyer review the license, terms and refund policy</div></div><span class="who you">You</span></li>
+  </ul>
+  <div class="note"><b>Wording rule for every page and email:</b> Hearby is open source, never "free" or "free software". The 7-day trial may be called a free trial.</div>
+</section>
+
+<footer>
+  <span>Hearby Launch Checklist</span>
+  <span>2026-10-19 · v1.0</span>
+  <span>hearby.app</span>
+</footer>
+
+</div>
+<script>
+document.querySelectorAll('ul.tasks li > .box').forEach(function (span, i) {
+  var box = document.createElement('input');
+  box.type = 'checkbox'; box.className = 'box'; box.id = 'task-' + i;
+  box.setAttribute('aria-label', span.parentNode.querySelector('.t').textContent);
+  try { box.checked = localStorage.getItem(box.id) === '1'; } catch (e) {}
+  box.addEventListener('change', function () {
+    try { localStorage.setItem(box.id, box.checked ? '1' : '0'); } catch (e) {}
+  });
+  span.replaceWith(box);
+});
+</script>
+</body>
+</html>

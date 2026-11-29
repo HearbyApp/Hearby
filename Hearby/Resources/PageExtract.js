@@ -11,9 +11,27 @@
 // (the `serializer` option) because pages with a Trusted Types policy, Google's
 // among them, throw on any innerHTML assignment.
 
+// React streams slow parts of a page (on Next.js sites, often the whole
+// article) as `<div hidden id="S:n">` and moves each into its placeholder
+// `B:n` on the next animation frame. A background tab or an off-screen view
+// may never get that frame, and Readability skips hidden elements, so the copy
+// is given the swap React would have made. (`P:n` slots are filled at once in
+// a browser; they are handled too so a copy taken before scripts ran works.)
+var page = document.cloneNode(true);
+var streamed = page.querySelectorAll('div[hidden][id^="S:"]');
+for (var i = 0; i < streamed.length; i++) {
+  var segment = streamed[i];
+  var n = segment.id.slice(2);
+  var slot = page.getElementById("B:" + n) || page.getElementById("P:" + n);
+  if (!slot || !slot.parentNode) continue;
+  while (segment.firstChild) slot.parentNode.insertBefore(segment.firstChild, slot);
+  slot.parentNode.removeChild(slot);
+  segment.parentNode.removeChild(segment);
+}
+
 var article;
 try {
-  article = new Readability(document.cloneNode(true), {
+  article = new Readability(page, {
     charThreshold: 300,
     // Kept so reference lists can be recognised below; nothing is styled.
     keepClasses: true,

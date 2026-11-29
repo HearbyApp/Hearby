@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hearby ad: private</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Martian+Mono:wght@400;500&display=swap">
+<style>
+/* Reddit feed image, 4:3 at 1440x1080. Privacy and price angle for Mac users. */
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1440px; height: 1080px; overflow: hidden; }
+body { background: #221f33; color: #fff; font-family: "Familjen Grotesk", sans-serif; padding: 92px 100px; display: flex; flex-direction: column; }
+.eyebrow { font: 500 24px/1 "Martian Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: #7ee8c6; }
+h1 { margin-top: 34px; font-size: 104px; line-height: 1; letter-spacing: -.025em; font-weight: 700; }
+.lede { margin-top: 40px; font-size: 40px; line-height: 1.35; color: #c9c3ea; max-width: 1240px; }
+.flow { margin-top: 72px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.card { border: 2px solid #36324d; border-radius: 18px; padding: 34px 34px; }
+.card.good { border-color: #3ddcab; background: rgba(61,220,171,.07); }
+.card .h { font: 500 22px/1 "Martian Mono", monospace; text-transform: uppercase; letter-spacing: .05em; color: #8d88b0; }
+.card.good .h { color: #7ee8c6; }
+.card .p { margin-top: 18px; font-size: 36px; font-weight: 600; }
+.card .p s { color: #f07c98; text-decoration-thickness: 3px; }
+.foot { margin-top: auto; display: flex; align-items: center; gap: 20px; font-size: 32px; font-weight: 600; }
+.foot img { width: 66px; height: 66px; border-radius: 15px; }
+.foot .price { margin-left: auto; font-size: 40px; font-weight: 700; }
+.foot .price span { color: #8d88b0; font-weight: 500; font-size: 30px; }
+</style>
+</head>
+<body>
+<div class="eyebrow">Read-aloud for Mac</div>
+<h1>A natural voice that<br>never leaves your Mac.</h1>
+<p class="lede">Select any text, press ⌃⌥S, and Hearby reads it. The voice runs on your Mac's own processor. Turn off Wi-Fi and it keeps talking.</p>
+<div class="flow">
+  <div class="card"><div class="h">Cloud readers</div><div class="p">Your text → <s>their servers</s> → audio</div></div>
+  <div class="card good"><div class="h">Hearby</div><div class="p">Your text → your Mac → audio</div></div>
+</div>
+<div class="foot"><img src="../../website/assets/hearby-icon_v1.0.png" alt=""><span>Hearby · hearby.app</span><span class="price">$19 once <span>no subscription</span></span></div>
+</body>
+</html>

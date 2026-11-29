@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpeakSelection: hear anything you highlight on your Mac</title>
+<meta name="description" content="Select text in any Mac app, press one shortcut, and hear it read in a natural voice. Runs entirely on your Mac. $19 once, no subscription.">
+<meta property="og:title" content="SpeakSelection for Mac">
+<meta property="og:description" content="Hear anything you highlight, in a voice worth listening to. Private, offline, $19 once.">
+<meta property="og:image" content="assets/icon.png">
+<link rel="icon" href="assets/icon.png">
+<style>
+  :root {
+    --bg: #faf8f4;
+    --surface: #ffffff;
+    --ink: #1a1c20;
+    --muted: #5d6370;
+    --line: #e6e2da;
+    --accent: #2f5bd3;
+    --accent-ink: #ffffff;
+    --accent-soft: #e8eefc;
+    --good: #1f7a4d;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121317;
+      --surface: #1b1d22;
+      --ink: #eceef2;
+      --muted: #a0a6b2;
+      --line: #2c2f36;
+      --accent: #7a9cff;
+      --accent-ink: #0d1222;
+      --accent-soft: #1d2640;
+      --good: #5fcf98;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  kbd {
+    font: 600 0.85em ui-monospace, "SF Mono", Menlo, monospace;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    padding: 1px 6px;
+    white-space: nowrap;
+  }
+
+  /* Nav */
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; color: var(--ink); text-decoration: none; }
+  .brand img { width: 30px; height: 30px; }
+  .nav-cta { font-size: 15px; font-weight: 600; text-decoration: none; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 56px; align-items: center; padding: 56px 0 72px; }
+  h1 {
+    font-size: clamp(38px, 5.4vw, 60px);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    margin: 0 0 20px;
+    font-weight: 750;
+  }
+  .lede { font-size: 20px; color: var(--muted); margin: 0 0 30px; max-width: 34em; }
+  .price-line { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 15px; color: var(--muted); margin-top: 14px; }
+  .price-line strong { color: var(--ink); }
+
+  /* Form */
+  form.waitlist { display: flex; gap: 8px; max-width: 480px; }
+  .waitlist input[type=email] {
+    flex: 1; min-width: 0;
+    font: inherit; font-size: 16px;
+    padding: 13px 15px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .waitlist input[type=email]:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  button.primary {
+    font: inherit; font-size: 16px; font-weight: 650;
+    padding: 13px 20px;
+    border: 0; border-radius: 10px;
+    background: var(--accent); color: var(--accent-ink);
+    cursor: pointer; white-space: nowrap;
+  }
+  button.primary:hover { filter: brightness(1.07); }
+  button.primary:disabled { opacity: .6; cursor: default; }
+  .form-note { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+  .form-done { display: none; max-width: 480px; }
+  .form-done.show { display: block; }
+  .form-done h3 { margin: 0 0 6px; color: var(--good); font-size: 18px; }
+  .form-done p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+  .use-options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .use-options button {
+    font: inherit; font-size: 14px;
+    padding: 7px 12px;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: var(--surface); color: var(--ink);
+    cursor: pointer;
+  }
+  .use-options button[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); }
+  .preview-flag {
+    display: none;
+    margin-top: 12px; font-size: 13px;
+    padding: 8px 10px; border-radius: 8px;
+    background: #fff4d6; color: #6b4e00;
+  }
+  .preview-flag.show { display: block; }
+
+  /* Hero visual: a mock selection with the app's pill */
+  .mock {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 26px 24px 30px;
+    box-shadow: 0 30px 60px -30px rgba(20, 24, 40, .25);
+    position: relative;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 14px 8px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    font-size: 14px; font-weight: 600;
+    margin-bottom: 18px;
+  }
+  .bars { display: inline-flex; gap: 2px; align-items: center; height: 14px; }
+  .bars i { width: 3px; border-radius: 2px; background: var(--accent); animation: bar 1s ease-in-out infinite; }
+  .bars i:nth-child(1) { height: 6px; animation-delay: -.2s; }
+  .bars i:nth-child(2) { height: 12px; animation-delay: -.6s; }
+  .bars i:nth-child(3) { height: 8px; animation-delay: -.4s; }
+  .bars i:nth-child(4) { height: 13px; animation-delay: -.8s; }
+  @keyframes bar { 50% { transform: scaleY(.35); } }
+  @media (prefers-reduced-motion: reduce) { .bars i { animation: none; } }
+  .mock p { margin: 0 0 12px; color: var(--muted); font-size: 15.5px; }
+  .mock mark { background: var(--accent-soft); color: var(--ink); border-radius: 3px; padding: 1px 0; }
+  .mock .keys { font-size: 13px; color: var(--muted); margin-top: 18px; }
+
+  /* Sections */
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(28px, 3.6vw, 38px); letter-spacing: -0.02em; line-height: 1.12; margin: 0 0 12px; }
+  .section-lede { color: var(--muted); margin: 0 0 36px; max-width: 40em; }
+
+  /* Demo */
+  .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .clip {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px;
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .clip.ours { border-color: var(--accent); }
+  .play {
+    flex: none; width: 52px; height: 52px; border-radius: 50%;
+    border: 0; cursor: pointer;
+    display: grid; place-items: center;
+    background: var(--bg); color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .ours .play { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+  .play svg { width: 20px; height: 20px; }
+  .clip h3 { margin: 0; font-size: 17px; }
+  .clip p { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+  .progress { height: 3px; background: var(--line); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  .progress span { display: block; height: 100%; width: 0; background: var(--accent); }
+  .transcript { margin-top: 18px; font-size: 14px; color: var(--muted); }
+
+  /* Steps and features */
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .card .num { font: 650 13px ui-monospace, "SF Mono", Menlo, monospace; color: var(--accent); }
+  .card h3 { margin: 8px 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+  /* Privacy */
+  .flows { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .flow { padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .flow.ours { border: 2px solid var(--accent); }
+  .flow .label { font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 16px; }
+  .steps { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 15px; font-weight: 600; }
+  .steps span { padding: 7px 11px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
+  .steps .away { border-color: #d4553f; color: #d4553f; }
+  .steps .home { border-color: var(--accent); color: var(--accent); }
+  .steps .arrow { border: 0; background: none; padding: 0; color: var(--muted); font-weight: 400; }
+  .flow p { margin: 16px 0 0; font-size: 15px; color: var(--muted); }
+  .sensitive { margin: 28px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  .sensitive li { font-size: 14px; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); }
+  .proof { margin-top: 24px; font-size: 15.5px; }
+  .lock { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--good); margin-top: 18px; }
+  .lock svg { width: 16px; height: 16px; }
+
+  /* Pricing */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 760px; }
+  .tier { padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .tier.ours { border: 2px solid var(--accent); }
+  .tier .label { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .tier .amount { font-size: 44px; font-weight: 750; letter-spacing: -0.02em; margin: 6px 0 2px; }
+  .tier .amount small { font-size: 17px; font-weight: 500; color: var(--muted); }
+  .tier ul { margin: 16px 0 0; padding: 0; list-style: none; font-size: 15.5px; }
+  .tier li { padding: 6px 0; border-top: 1px solid var(--line); }
+  .tier li:first-child { border-top: 0; }
+
+  /* FAQ */
+  details { border-top: 1px solid var(--line); padding: 18px 0; max-width: 760px; }
+  details:last-of-type { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; font-weight: 600; font-size: 18px; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; float: right; color: var(--muted); font-weight: 400; }
+  details[open] summary::after { content: "–"; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+
+  /* Closing CTA */
+  .closing { text-align: center; }
+  .closing form.waitlist, .closing .form-done { margin: 0 auto; }
+  .closing .form-note { text-align: center; }
+
+  footer { padding: 36px 0 48px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; gap: 40px; padding: 32px 0 56px; }
+    .demo, .grid3, .compare, .flows { grid-template-columns: 1fr; }
+    section { padding: 56px 0; }
+  }
+  @media (max-width: 480px) {
+    body { font-size: 16px; }
+    .wrap { padding: 0 16px; }
+    form.waitlist { flex-direction: column; }
+    .lede { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#"><img src="assets/icon.png" alt="">SpeakSelection</a>
+    <a class="nav-cta" href="#join">Join the waitlist</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1>Hear anything you highlight. In a voice worth listening to.</h1>
+      <p class="lede">Select text in any Mac app, press <kbd>⌃⌥S</kbd>, and SpeakSelection reads it aloud in a natural voice. It runs entirely on your Mac: no account, no cloud, no subscription.</p>
+
+      <form class="waitlist" data-form>
+        <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address" autocomplete="email">
+        <button class="primary" type="submit">Join the waitlist</button>
+      </form>
+      <div class="form-done" data-done>
+        <h3>You're on the list.</h3>
+        <p>One quick question, if you have a second: what would you use it for?</p>
+        <div class="use-options" data-uses></div>
+      </div>
+      <div class="preview-flag" data-preview>Preview mode: no sign-up endpoint is configured, so this address was not saved.</div>
+
+      <div class="lock"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a3.5 3.5 0 0 0-3.5 3.5V6H4a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 4 15h8a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 12 6h-.5V4.5A3.5 3.5 0 0 0 8 1Zm2 5H6V4.5a2 2 0 1 1 4 0V6Z"/></svg>The text you select never leaves your Mac.</div>
+      <div class="price-line">
+        <span><strong>$19, once.</strong> Waitlist gets a launch discount.</span>
+        <span>macOS 13 or later · Apple Silicon and Intel</span>
+      </div>
+    </div>
+
+    <div class="mock" aria-hidden="true">
+      <div class="pill"><span class="bars"><i></i><i></i><i></i><i></i></span>Speaking</div>
+      <p>The committee met on Tuesday to review the proposal.</p>
+      <p><mark>After a long discussion, members agreed that the timeline was realistic, but asked for a clearer budget before the final vote.</mark></p>
+      <p>A revised draft is expected by the end of the month.</p>
+      <div class="keys">Selected in Mail · <kbd>⌃⌥S</kbd> to speak · <kbd>⌃⌥X</kbd> to stop</div>
+    </div>
+  </header>
+</div>
+
+<section id="listen">
+  <div class="wrap">
+    <h2>Same words. Two voices.</h2>
+    <p class="section-lede">Your Mac can already read text aloud. Here's the voice it uses out of the box, next to SpeakSelection. Both clips were generated on the same Mac, offline.</p>
+    <div class="demo">
+      <div class="clip">
+        <button class="play" data-play="mac" aria-label="Play the built-in Mac voice"></button>
+        <div style="flex:1">
+          <h3>Built-in Mac voice</h3>
+          <p>The macOS default system voice</p>
+          <div class="progress"><span data-progress="mac"></span></div>
+        </div>
+      </div>
+      <div class="clip ours">
+        <button class="play" data-play="ours" aria-label="Play SpeakSelection"></button>
+        <div style="flex:1">
+          <h3>SpeakSelection</h3>
+          <p>Voice “Heart”, one of 28 English voices</p>
+          <div class="progress"><span data-progress="ours"></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="transcript">“Highlight any paragraph, in an email, a PDF, or a web page, and press one shortcut. Your Mac reads it back in a voice that actually sounds human. Everything happens on your Mac, so nothing you read ever leaves it.”</p>
+    <audio preload="none" data-audio="mac" src="assets/demo-mac-default.m4a"></audio>
+    <audio preload="none" data-audio="ours" src="assets/demo-speakselection.m4a"></audio>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap">
+    <h2>Your text stays on your Mac.</h2>
+    <p class="section-lede">The best-sounding read-aloud apps get their voices from the cloud: every paragraph you listen to is sent to their servers first. That's fine for a news article. It's not fine for a client contract. SpeakSelection generates speech on your Mac, so there's nothing to send.</p>
+    <div class="flows">
+      <div class="flow">
+        <div class="label">Cloud read-aloud apps</div>
+        <div class="steps"><span>Your text</span><span class="arrow">→</span><span class="away">Their servers</span><span class="arrow">→</span><span>Audio</span></div>
+        <p>Needs a connection and usually an account. Your text is handled under their privacy policy, which can change.</p>
+      </div>
+      <div class="flow ours">
+        <div class="label">SpeakSelection</div>
+        <div class="steps"><span>Your text</span><span class="arrow">→</span><span class="home">Your Mac</span><span class="arrow">→</span><span>Audio</span></div>
+        <p>No account and no server. The only downloads are the voices, once, and app updates.</p>
+      </div>
+    </div>
+    <ul class="sensitive" aria-label="Good for">
+      <li>Client contracts</li>
+      <li>Patient and case notes</li>
+      <li>HR and personnel files</li>
+      <li>Unpublished manuscripts</li>
+      <li>Confidential email</li>
+      <li>Financial statements</li>
+    </ul>
+    <p class="proof"><strong>Don't take our word for it:</strong> turn off Wi-Fi and press <kbd>⌃⌥S</kbd>. It keeps talking.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Three steps. No new habits.</h2>
+    <p class="section-lede">SpeakSelection lives in your menu bar and stays out of the way until you need it.</p>
+    <div class="grid3">
+      <div class="card">
+        <div class="num">01</div>
+        <h3>Select text</h3>
+        <p>In Safari, Mail, Pages, a PDF, Slack, VS Code or Terminal. Anywhere you can highlight words.</p>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h3>Press <kbd>⌃⌥S</kbd></h3>
+        <p>Or right-click and choose Services → Speak Selection. Speech starts within a second or two.</p>
+      </div>
+      <div class="card">
+        <div class="num">03</div>
+        <h3>Listen</h3>
+        <p>Keep working, rest your eyes, or follow along. <kbd>⌃⌥X</kbd> or the on-screen Stop button ends it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Small app. Big voice.</h2>
+    <p class="section-lede">Everything happens in a menu bar app you'll forget is there until you need it.</p>
+    <div class="grid3">
+      <div class="card">
+        <h3>Works in every app</h3>
+        <p>Browsers, Mail, PDFs, Word, Slack, even Terminal and VS Code. If you can highlight it, it can read it.</p>
+      </div>
+      <div class="card">
+        <h3>Works offline</h3>
+        <p>After a one-time voice download, it works on a plane, on a train, or with Wi-Fi off.</p>
+      </div>
+      <div class="card">
+        <h3>54 voices, 8 languages</h3>
+        <p>28 American and British English voices, plus Spanish, French, Italian, Portuguese, Hindi, Japanese and Chinese. Speed from 0.5× to 2×.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Pay once. Keep it.</h2>
+    <p class="section-lede">Popular read-aloud apps charge every year. SpeakSelection is a one-time purchase.</p>
+    <div class="compare">
+      <div class="tier ours">
+        <div class="label">SpeakSelection</div>
+        <div class="amount">$19 <small>once</small></div>
+        <ul>
+          <li>Your text never leaves your Mac</li>
+          <li>No account, no usage limits</li>
+          <li>Works in every app</li>
+        </ul>
+      </div>
+      <div class="tier">
+        <div class="label">Cloud read-aloud subscriptions</div>
+        <div class="amount">$99–139 <small>per year</small></div>
+        <ul>
+          <li>Your text is sent to their servers</li>
+          <li>Account required</li>
+          <li>Renews every year</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Questions</h2>
+    <details>
+      <summary>Isn't this already built into macOS?</summary>
+      <p>Yes. macOS has Speak Selection under Accessibility → Spoken Content. It uses Apple's system voices: the default is the one you heard above, and better ones are a free download in System Settings. SpeakSelection uses a modern neural voice model instead, with a shortcut that also works in Terminal and VS Code. Listen to both and decide.</p>
+    </details>
+    <details>
+      <summary>Is my text really private?</summary>
+      <p>Yes. The voice model runs on your Mac's own processor. SpeakSelection has no account system and no server to send text to. It connects to the internet only to download its voices the first time and to check for app updates, and neither of those includes anything you've read.</p>
+    </details>
+    <details>
+      <summary>Does it need the internet?</summary>
+      <p>Only once, to download the voices (about 350 MB). After that, everything runs on your Mac and nothing you read is sent anywhere.</p>
+    </details>
+    <details>
+      <summary>Which Macs does it run on?</summary>
+      <p>macOS 13 Ventura or later, on both Apple Silicon and Intel Macs. Apple Silicon is noticeably faster.</p>
+    </details>
+    <details>
+      <summary>When can I get it?</summary>
+      <p>It's in final testing now. Join the waitlist and you'll get one email when it's ready, with the launch discount.</p>
+    </details>
+    <details>
+      <summary>What will you do with my email?</summary>
+      <p>Tell you when SpeakSelection launches. No newsletter, and it's never shared or sold.</p>
+    </details>
+  </div>
+</section>
+
+<section class="closing" id="join">
+  <div class="wrap">
+    <h2>Be first to hear it.</h2>
+    <p class="section-lede" style="margin-left:auto;margin-right:auto">$19 at launch, less for the waitlist. One email, no spam.</p>
+    <form class="waitlist" data-form>
+      <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address" autocomplete="email">
+      <button class="primary" type="submit">Join the waitlist</button>
+    </form>
+    <div class="form-done" data-done>
+      <h3>You're on the list.</h3>
+      <p>One quick question, if you have a second: what would you use it for?</p>
+      <div class="use-options" data-uses style="justify-content:center"></div>
+    </div>
+    <div class="preview-flag" data-preview style="max-width:480px;margin-left:auto;margin-right:auto">Preview mode: no sign-up endpoint is configured, so this address was not saved.</div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <span>© 2026 Justin Brundage</span>
+    <span>SpeakSelection for Mac</span>
+  </footer>
+</div>
+
+<script>
+  // Where sign-ups are POSTed as JSON: {email, use?, source, referrer}.
+  // Empty until hosting is chosen. While empty, the page says so instead of
+  // pretending the address was saved.
+  const WAITLIST_ENDPOINT = "";
+
+  const USES = [
+    "Reading articles and email",
+    "Proofreading my writing",
+    "Dyslexia or low vision",
+    "ADHD / staying focused",
+    "Resting my eyes",
+    "Learning a language",
+    "Something else",
+  ];
+
+  // utm_source or ?ref= tells which post or channel a sign-up came from.
+  const params = new URLSearchParams(location.search);
+  const source = params.get("utm_source") || params.get("ref") || "direct";
+  let signedUpEmail = null;
+
+  async function send(payload) {
+    if (!WAITLIST_ENDPOINT) {
+      console.info("[waitlist preview]", payload);
+      return true;
+    }
+    const res = await fetch(WAITLIST_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    return res.ok;
+  }
+
+  function showDone() {
+    document.querySelectorAll("[data-form]").forEach(f => f.style.display = "none");
+    document.querySelectorAll("[data-done]").forEach(d => d.classList.add("show"));
+    if (!WAITLIST_ENDPOINT) {
+      document.querySelectorAll("[data-preview]").forEach(p => p.classList.add("show"));
+    }
+  }
+
+  document.querySelectorAll("[data-form]").forEach(form => {
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const button = form.querySelector("button");
+      const email = form.email.value.trim();
+      button.disabled = true;
+      button.textContent = "Joining…";
+      try {
+        if (await send({ email, source, referrer: document.referrer || null })) {
+          signedUpEmail = email;
+          showDone();
+          return;
+        }
+        throw new Error("rejected");
+      } catch {
+        button.disabled = false;
+        button.textContent = "Try again";
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-uses]").forEach(box => {
+    USES.forEach(use => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = use;
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".use-options button").forEach(x => {
+          x.setAttribute("aria-pressed", String(x.textContent === use));
+        });
+        if (signedUpEmail) send({ email: signedUpEmail, use, source }).catch(() => {});
+      });
+      box.appendChild(b);
+    });
+  });
+
+  // Demo players: one clip at a time, with a progress bar.
+  const PLAY = '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 3.8v12.4a.8.8 0 0 0 1.2.7l10-6.2a.8.8 0 0 0 0-1.4l-10-6.2A.8.8 0 0 0 6 3.8Z"/></svg>';
+  const PAUSE = '<svg viewBox="0 0 20 20" fill="currentColor"><rect x="4.5" y="3.5" width="4" height="13" rx="1"/><rect x="11.5" y="3.5" width="4" height="13" rx="1"/></svg>';
+  const players = {};
+  document.querySelectorAll("[data-audio]").forEach(a => players[a.dataset.audio] = a);
+
+  document.querySelectorAll("[data-play]").forEach(btn => {
+    const key = btn.dataset.play;
+    const audio = players[key];
+    const bar = document.querySelector(`[data-progress="${key}"]`);
+    btn.innerHTML = PLAY;
+    btn.addEventListener("click", () => {
+      if (audio.paused) {
+        Object.entries(players).forEach(([k, other]) => {
+          if (k !== key && !other.paused) other.pause();
+        });
+        audio.play();
+      } else {
+        audio.pause();
+      }
+    });
+    audio.addEventListener("play", () => btn.innerHTML = PAUSE);
+    audio.addEventListener("pause", () => btn.innerHTML = PLAY);
+    audio.addEventListener("ended", () => { btn.innerHTML = PLAY; bar.style.width = "0"; audio.currentTime = 0; });
+    audio.addEventListener("timeupdate", () => {
+      if (audio.duration) bar.style.width = (audio.currentTime / audio.duration * 100) + "%";
+    });
+  });
+</script>
+</body>
+</html>

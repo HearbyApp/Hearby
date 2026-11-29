@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hearby Lovable Prompts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500&display=swap">
+<style>
+/* Same look as the launch checklist; adds copy-ready text blocks and settings tables */
+:root {
+  --paper: #fbfbf9; --ink: #16191d; --muted: #5d636b; --rule: #d9dcd8;
+  --accent: #2f5d50; --warn: #8a3b12; --block: #f1f2ee;
+  --display: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Martian Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #15181b; --ink: #e9ebe8; --muted: #a2a8ae; --rule: #33383d;
+    --accent: #7fc0aa; --warn: #f0a173; --block: #1d2125; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #15181b; --ink: #e9ebe8; --muted: #a2a8ae; --rule: #33383d;
+  --accent: #7fc0aa; --warn: #f0a173; --block: #1d2125; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--display); }
+.page { max-width: 820px; margin: 0 auto; padding: 40px 20px 56px; }
+header { border-bottom: 2px solid var(--ink); padding-bottom: 16px; margin-bottom: 8px; }
+.eyebrow { font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: 34px; line-height: 1.1; margin: 8px 0 10px; text-wrap: balance; letter-spacing: -.01em; }
+.lede { margin: 0; color: var(--muted); max-width: 66ch; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 20px; margin: 18px 0 0; padding: 0; }
+.facts div { min-width: 0; }
+.facts dt { font: 500 10px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 3px 0 0; font-weight: 600; }
+section { margin-top: 32px; }
+h2 { display: flex; align-items: baseline; gap: 10px; font-size: 21px; margin: 0 0 4px; padding-top: 10px; border-top: 1px solid var(--rule); break-after: avoid; }
+h2 .n { font: 500 12px/1 var(--mono); color: var(--accent); }
+.why { margin: 0 0 10px; color: var(--muted); font-size: 14px; max-width: 70ch; }
+h3 { font-size: 17px; margin: 26px 0 4px; break-after: avoid; }
+h4 { font: 600 11px/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin: 14px 0 4px; break-after: avoid; }
+p { margin: 6px 0; }
+ul.plain { margin: 6px 0; padding-left: 20px; } ul.plain li { margin: 3px 0; }
+code { font: 12px/1.4 var(--mono); background: color-mix(in srgb, var(--rule) 45%, transparent); padding: 1px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+.note { border-left: 3px solid var(--accent); padding: 8px 12px; margin: 12px 0 0; font-size: 14px; background: color-mix(in srgb, var(--accent) 7%, transparent); break-inside: avoid; }
+.note.warn { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 8%, transparent); }
+.note b { font-weight: 600; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px 6px 0; border-bottom: 1px dotted var(--rule); }
+th { font: 500 10px/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--ink); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+td code { white-space: nowrap; }
+.tablewrap { overflow-x: auto; }
+.card { border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px 14px; margin: 14px 0; break-inside: avoid-page; }
+.card .meta { display: grid; grid-template-columns: 110px 1fr; gap: 3px 12px; font-size: 13.5px; margin-bottom: 6px; }
+.card .meta dt { font: 500 10px/1.9 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.card .meta dd { margin: 0; min-width: 0; }
+.copywrap { position: relative; margin: 6px 0 0; }
+.copywrap .lbl { font: 500 10px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+pre.copy { margin: 0; padding: 10px 12px; background: var(--block); border: 1px solid var(--rule); border-radius: 4px; font: 13px/1.55 var(--display); white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.copy.title { font-weight: 600; }
+button.cp { position: absolute; top: -3px; right: 0; font: 500 10px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; padding: 5px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); color: var(--ink); cursor: pointer; }
+button.cp:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip { font: 500 10px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; padding: 3px 6px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; color: var(--accent); }
+.chip.warn { color: var(--warn); }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 10px 0; }
+.thumbs figure { margin: 0; } .thumbs img { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; display: block; }
+.thumbs figcaption { font: 11px/1.4 var(--mono); color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+.score td { height: 26px; }
+footer { margin-top: 40px; padding-top: 10px; border-top: 2px solid var(--ink); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font: 11px/1.4 var(--mono); color: var(--muted); }
+.sources { font-size: 12.5px; color: var(--muted); } .sources a { color: inherit; overflow-wrap: anywhere; }
+@media print {
+  @page { size: letter; margin: 0.6in 0.6in 0.7in; }
+  :root, :root[data-theme="dark"] { --paper: #fff; --ink: #000; --muted: #444; --rule: #bbb; --accent: #2f5d50; --warn: #8a3b12; --block: #fff; color-scheme: light; }
+  body { font-size: 10.5pt; }
+  .page { max-width: none; padding: 0; }
+  h1 { font-size: 24pt; }
+  .new-page { break-before: page; }
+  .card { break-inside: auto; }
+  .card h3, .card .meta, .copywrap .lbl { break-after: avoid; }
+  pre.copy { break-inside: auto; }
+  button.cp { display: none; }
+  .note { background: none; }
+  footer { margin-top: 24pt; border-top: 1px solid #000; }
+}
+@media (max-width: 520px) {
+  h1 { font-size: 28px; }
+  .card .meta { grid-template-columns: 1fr; }
+  .card .meta dt { line-height: 1.2; margin-top: 4px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div class="eyebrow">Hearby · Launch checklist section 05</div>
+  <h1>Hearby Lovable Prompts</h1>
+  <p class="lede">Four prompts that add buying to hearby.app: the Buy page, Stripe Checkout, the webhook that signs and emails license keys, key resending, and the privacy and terms pages. Paste them one at a time, in order, and do the steps between them. Stay in Stripe's sandbox (test mode) for all of it.</p>
+  <dl class="facts">
+    <div><dt>Price ID (test)</dt><dd><code>price_1UQBCiAW2hM0SjSPJxjjbOlU</code></dd></div>
+    <div><dt>Sales</dt><dd>Closed until you open them</dd></div>
+    <div><dt>Key format</dt><dd>Checked against the app</dd></div>
+    <div><dt>Time</dt><dd>About 1–2 hours</dd></div>
+  </dl>
+</header>
+
+<section>
+  <h2><span class="n">A</span>Before Prompt 1: three secrets</h2>
+  <p class="why">In Lovable, open <b>Cloud → Secrets</b> (or wherever Lovable keeps secrets for this project) and add these. Names must match exactly.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Secret name</th><th>Value</th></tr>
+    <tr><td><code>STRIPE_SECRET_KEY</code></td><td>Stripe, in the sandbox: <b>Developers → API keys</b> → <b>Secret key</b>, click Reveal. Starts with <code>sk_test_</code>. Never paste it anywhere else.</td></tr>
+    <tr><td><code>STRIPE_PRICE_ID</code></td><td><code>price_1UQBCiAW2hM0SjSPJxjjbOlU</code></td></tr>
+    <tr><td><code>SALES_OPEN</code></td><td><code>false</code></td></tr>
+    <tr><td><code>PREVIEW_TOKEN</code></td><td>A random string only you know. To make one without it appearing on screen, run this in Terminal; it goes straight to your clipboard:</td></tr>
+  </table></div>
+  <div class="copywrap"><div class="lbl">Copy · Terminal: make a preview token and copy it</div><button class="cp">Copy</button><pre class="copy">openssl rand -hex 16 | tr -d &#x27;\n&#x27; | pbcopy</pre></div>
+  <p>Also save the preview token in your password manager. Your private test link will be <code>https://hearby.app/buy?preview=YOUR_TOKEN</code>.</p>
+</section>
+
+<section>
+  <h2><span class="n">1</span>Prompt 1: purchases table, Buy page, thank-you page</h2>
+  <div class="copywrap"><div class="lbl">Copy · Prompt 1 · Buy and thank-you pages</div><button class="cp">Copy</button><pre class="copy">We&#x27;re adding paid purchases to hearby.app with Stripe. This prompt covers the database table, the Buy page and the thank-you page. A later prompt adds the Stripe webhook that creates and emails license keys. Do not change the home page&#x27;s waitlist forms or their wording.
+
+Secrets (I will add the values). Read them only in server code, never in anything sent to the browser:
+- STRIPE_SECRET_KEY
+- STRIPE_PRICE_ID
+- SALES_OPEN  (&quot;true&quot; opens sales; any other value or no value means closed)
+- PREVIEW_TOKEN  (a long random string that lets me test while sales are closed)
+
+1. Database. Create a table `purchases`:
+   - id: uuid, primary key, default gen_random_uuid()
+   - created_at: timestamptz, default now()
+   - livemode: boolean, not null (false for Stripe test-mode purchases)
+   - stripe_session_id: text, unique, not null
+   - stripe_payment_intent: text
+   - email: text, not null, stored lowercase
+   - name: text
+   - country: text (two-letter billing country from Stripe)
+   - amount_total: integer (cents)
+   - currency: text
+   - status: text, not null: &#x27;paid&#x27;, &#x27;refunded&#x27; or &#x27;refused_region&#x27;
+   - license_key: text
+   - email_sent_at: timestamptz
+   - ref: text (the source tag the buyer arrived with)
+   Turn on row-level security with NO policies, so only server code using the service role can read or write it. Visitors must never be able to read this table.
+
+2. Page /buy.
+   - If SALES_OPEN is not &quot;true&quot; and the URL&#x27;s `preview` parameter does not equal PREVIEW_TOKEN, redirect to /#pricing. The Mac app&#x27;s Buy button opens https://hearby.app/buy?ref=app, so /buy must never show a 404.
+   - Otherwise show a small page in the site&#x27;s existing style:
+     Heading: &quot;Buy Hearby&quot;
+     Text: &quot;$19 once. No subscription, updates included. Runs on macOS 13.4 or later.&quot;
+     Question: &quot;Where do you live?&quot; with three buttons: United States, Canada, Australia.
+     Under them: &quot;In the UK or the EU? Hearby isn&#x27;t sold there yet. Join the UK and EU list.&quot; with the last sentence linking to /#eu-uk.
+     Small print: &quot;Payment is handled by Stripe. Your license key arrives by email within a minute.&quot;
+   - Choosing a country calls a server function that creates a Stripe Checkout Session and sends the browser to its URL, with:
+       mode: &quot;payment&quot;
+       line_items: [{ price: STRIPE_PRICE_ID, quantity: 1 }]
+       automatic_tax: { enabled: true }
+       billing_address_collection: &quot;required&quot;
+       customer_creation: &quot;always&quot;
+       allow_promotion_codes: true
+       success_url: &quot;https://hearby.app/thanks?session_id={CHECKOUT_SESSION_ID}&quot;
+       cancel_url: &quot;https://hearby.app/buy?canceled=1&quot; (keep the preview parameter on it if one was used)
+       metadata: { ref: &lt;the ref or utm_source the visitor first arrived with, or &quot;direct&quot;&gt;, chosen_country: &lt;&quot;US&quot;, &quot;CA&quot; or &quot;AU&quot;&gt; }
+       payment_intent_data: { description: &quot;Hearby license&quot; }
+     The server function must check SALES_OPEN / PREVIEW_TOKEN itself too, so nobody can create a session by calling it directly.
+   - If the page has ?canceled=1, show &quot;Checkout was canceled. You haven&#x27;t been charged.&quot;
+   - Do not index /buy in search engines.
+
+3. Page /thanks.
+   - In server code, retrieve the Checkout Session named by session_id using STRIPE_SECRET_KEY. If it isn&#x27;t found or its payment_status isn&#x27;t &quot;paid&quot;, show only: &quot;We couldn&#x27;t find that purchase. If you were charged, write to support@hearby.app.&quot;
+   - If it is paid, show:
+     Heading: &quot;Thank you for buying Hearby.&quot;
+     &quot;Your license key is on its way to {the customer&#x27;s email}. It usually arrives within a minute. Check your spam folder if it doesn&#x27;t.&quot;
+     A large button &quot;Download Hearby&quot; linking to https://github.com/HearbyApp/Hearby/releases/latest/download/Hearby.dmg
+     Three numbered steps:
+       1. Open Hearby.dmg and drag Hearby to Applications.
+       2. Open Hearby. It appears as a speaker icon in your menu bar.
+       3. Click the icon, choose Enter Key…, and paste the key from your email.
+     A link &quot;Didn&#x27;t get the email?&quot; to /resend (the page comes in a later prompt; leave the link in place).
+   - Never show the license key on this page.
+   - Do not index /thanks in search engines.
+
+Use the official stripe npm package in server code. When you&#x27;re done, show me the server code that creates the Checkout Session.</pre></div>
+  <h4>Check after Lovable finishes</h4>
+  <ul class="plain">
+    <li>Publish, then open <code>https://hearby.app/buy</code>. It should land on the pricing section, with no 404. This is what the app's Buy button opens.</li>
+    <li>Open your preview link. You should see "Buy Hearby" and the three country buttons. Click United States: Stripe's checkout page should open, showing $19.00 and a "Sandbox" or "Test mode" badge. Close it without paying for now.</li>
+    <li>Paste the Checkout Session code Lovable shows you into our chat and I'll check it.</li>
+  </ul>
+</section>
+
+<section class="new-page">
+  <h2><span class="n">B</span>Before Prompt 2: email sending and two more secrets</h2>
+  <h3>Set up Resend (email from hearby.app)</h3>
+  <ol class="plain">
+    <li>Create an account at <b>resend.com</b>. The free plan is enough to start.</li>
+    <li><b>Domains → Add domain</b>: <code>hearby.app</code>.</li>
+    <li>Resend shows 3 or 4 DNS records (DKIM, SPF and MX for a <code>send</code> subdomain). Add each one at <b>GoDaddy → My Products → hearby.app → DNS → Add</b>, copying the type, name and value exactly. Don't change the existing Google records.</li>
+    <li>Back in Resend, click <b>Verify</b>. It can take from a few minutes to an hour.</li>
+    <li><b>API Keys → Create</b>: permission "Sending access", domain hearby.app. Copy it into Lovable as <code>RESEND_API_KEY</code>.</li>
+  </ol>
+  <div class="note"><b>Why this matters:</b> hearby.app tells mail servers to send unverified mail to spam (DMARC <code>quarantine</code>). Until Resend shows the domain as <b>Verified</b>, license emails will land in spam or not arrive at all.</div>
+  <div class="note">If Lovable offers its own email sending with a verified custom domain, that works too. Tell Lovable in Prompt 2 to use it instead of Resend, and skip this part.</div>
+
+  <h3>The license private key</h3>
+  <p>Add <code>HEARBY_LICENSE_PRIVATE_KEY</code>, copied from Keychain Access as described in section 02 of the checklist ("Hearby License Signing Key" → Show password). It's the only secret that can create license keys, so never paste it into Lovable's chat or anywhere other than this secrets screen.</p>
+  <p><code>STRIPE_WEBHOOK_SECRET</code> comes after Prompt 2, because Stripe only gives it out once the webhook address exists.</p>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Prompt 2: webhook, license keys, license email</h2>
+  <div class="copywrap"><div class="lbl">Copy · Prompt 2 · Webhook and license keys</div><button class="cp">Copy</button><pre class="copy">Add the Stripe webhook that turns a paid checkout into a Hearby license key and emails it.
+
+More secrets (server code only):
+- STRIPE_WEBHOOK_SECRET
+- HEARBY_LICENSE_PRIVATE_KEY  (base64 of an Ed25519 private key in PKCS#8 DER form)
+- RESEND_API_KEY  (email is sent through Resend from the domain hearby.app)
+
+1. Endpoint: POST /api/public/stripe-webhook. Tell me its full URL when you&#x27;re done.
+   - Verify the Stripe signature against the RAW request body with STRIPE_WEBHOOK_SECRET (stripe.webhooks.constructEventAsync, with the WebCrypto provider if this runtime needs it). If verification fails, answer 400 and do nothing else.
+   - Handle only checkout.session.completed and charge.refunded. Answer 200 to every other event.
+
+2. checkout.session.completed, when payment_status is &quot;paid&quot;:
+   a. Stripe can send the same event more than once. If a purchases row with this stripe_session_id already exists, don&#x27;t create another. If that row&#x27;s status is &#x27;paid&#x27; and email_sent_at is empty, retry the email (step e). Then answer 200.
+   b. Country check. Hearby is sold only in the US, Canada and Australia. If customer_details.address.country is not US, CA or AU:
+      - refund the payment intent in full;
+      - save the purchases row with status &#x27;refused_region&#x27; and no license key;
+      - add the email to the waitlist with region &#x27;eu_uk&#x27; and that country (ignore a duplicate);
+      - email the buyer, from the same sender as step 4:
+        Subject: &quot;Your Hearby payment was refunded&quot;
+        Body: &quot;Thanks for buying Hearby. We can&#x27;t sell it in {country name} yet, so we&#x27;ve refunded your payment in full. It can take 5 to 10 days to show up. We&#x27;ve added you to the list for your country and will email you once, when Hearby is available there. Questions: reply to this email. Hearby&quot;
+      - answer 200.
+   c. Otherwise build the license key exactly like this:
+      - email = customer_details.email, trimmed and lowercased
+      - name = customer_details.name; leave the field out entirely if it&#x27;s empty
+      - payload = JSON.stringify({ v: 1, email, name, order: session.id, issued: today&#x27;s UTC date as &quot;YYYY-MM-DD&quot; }), keeping the keys in exactly that order
+      - signature = the Ed25519 signature of the UTF-8 bytes of payload. Import the key with crypto.subtle.importKey(&quot;pkcs8&quot;, base64Decode(HEARBY_LICENSE_PRIVATE_KEY), { name: &quot;Ed25519&quot; }, false, [&quot;sign&quot;]) and sign with crypto.subtle.sign({ name: &quot;Ed25519&quot; }, key, bytes). If this runtime&#x27;s WebCrypto has no Ed25519, use the @noble/ed25519 package instead, with the 32-byte seed that is the LAST 32 bytes of the decoded PKCS#8 data.
+      - key = &quot;HEARBY-&quot; + base64url(payload bytes) + &quot;.&quot; + base64url(signature), where base64url is standard base64 with &quot;+&quot; replaced by &quot;-&quot;, &quot;/&quot; replaced by &quot;_&quot;, and no &quot;=&quot; padding.
+   d. Before saving or sending anything, verify the signature with Hearby&#x27;s public key, NMBTZcAB0ddjaoOBEl/Ldv1jq3EsIASxECd6LI+Plbc= (a raw 32-byte Ed25519 public key, base64). If it doesn&#x27;t verify, log the error and answer 500 so Stripe retries. Never email a key that fails this check.
+   e. Save the purchases row: livemode from the event, stripe_session_id, stripe_payment_intent, email, name, country, amount_total, currency, status &#x27;paid&#x27;, license_key, and ref from the session metadata. Then send the license email (step 4) and set email_sent_at. If sending fails, answer 500 so Stripe retries; step a makes the retry safe.
+
+3. charge.refunded: find the purchase by payment intent and set its status to &#x27;refunded&#x27;. (The key keeps working in the app; this is only a record.)
+
+4. The license email. Send from &quot;Hearby &lt;license@hearby.app&gt;&quot; with reply-to support@hearby.app, as both HTML and plain text, styled simply to match the site:
+   Subject: &quot;Your Hearby license key&quot;
+   Body:
+   &quot;Thanks for buying Hearby, {first name, or &#x27;there&#x27; if there&#x27;s no name}.
+
+   Your license key:
+   {the key, in a monospace box that is easy to select and copy in one go}
+
+   To activate it:
+   1. Download Hearby: https://github.com/HearbyApp/Hearby/releases/latest/download/Hearby.dmg
+   2. Open Hearby. It appears as a speaker icon in your menu bar.
+   3. Click the icon, choose Enter Key…, and paste the key.
+
+   Keep this email. Your key doesn&#x27;t expire, and you can have it sent again at any time from https://hearby.app/resend.
+
+   Questions? Just reply to this email.
+   Hearby&quot;
+   Hearby is open source. Never describe it as &quot;free&quot; in any email or page; a &quot;free trial&quot; is fine.
+
+5. Self-test. Add an automated test of the key-building code using this throwaway key pair. It is published on purpose for testing and is NOT the real key:
+   private key (PKCS#8, base64): MC4CAQAwBQYDK2VwBCIEIFV0QIObd8597m70fVRejQ50QCruSsd/FDb807OOylx0
+   public key (raw, base64): 4nR0InMOJqL01XR0f0u3fsPuafq+rLHL2NP4Yi3kZ9E=
+   payload: {&quot;v&quot;:1,&quot;email&quot;:&quot;test@example.com&quot;,&quot;name&quot;:&quot;Test Buyer&quot;,&quot;order&quot;:&quot;cs_test_vector&quot;,&quot;issued&quot;:&quot;2026-10-19&quot;}
+   expected key: HEARBY-eyJ2IjoxLCJlbWFpbCI6InRlc3RAZXhhbXBsZS5jb20iLCJuYW1lIjoiVGVzdCBCdXllciIsIm9yZGVyIjoiY3NfdGVzdF92ZWN0b3IiLCJpc3N1ZWQiOiIyMDI2LTEwLTE5In0.1Y8HyOzRqhhCIKMX2RlIgEdsl4K-n_D4WhkIM_SXQgpdQ21TiRc87iCV-129m8H16JraorOtRLbfx94fZzZeAg
+   Ed25519 signatures are deterministic, so the code must produce exactly this string. Run the test and tell me whether it matches.
+
+When you&#x27;re done, show me the full webhook code.</pre></div>
+  <h4>Check after Lovable finishes</h4>
+  <ul class="plain">
+    <li>Lovable must report that the <b>self-test key matched</b>. If it didn't, stop and send me what it said.</li>
+    <li>Paste the webhook code into our chat and I'll check it before you connect Stripe.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">C</span>Connect Stripe to the webhook</h2>
+  <ol class="plain">
+    <li>Stripe, in the sandbox: <b>Developers → Webhooks → Add destination</b> (or <b>Add endpoint</b>).</li>
+    <li>Events: <code>checkout.session.completed</code> and <code>charge.refunded</code>. Nothing else.</li>
+    <li>Destination type: webhook endpoint. URL: the one Lovable gave you, ending in <code>/api/public/stripe-webhook</code>.</li>
+    <li>After saving, open it and reveal the <b>Signing secret</b> (starts with <code>whsec_</code>). Add it in Lovable as <code>STRIPE_WEBHOOK_SECRET</code>, then publish the site again.</li>
+  </ol>
+  <h3>First test purchase</h3>
+  <ol class="plain">
+    <li>Open your preview link, choose United States, and pay with card <code>4242 4242 4242 4242</code>, any future expiry date, any CVC, a US ZIP code, and an email address you can check.</li>
+    <li>You should land on the thank-you page with your email shown, and get "Your Hearby license key" within a minute.</li>
+    <li>Paste the key into Hearby (menu → Enter Key…). It should say it's licensed to that email. First remove the test key you entered earlier (Licensed to… → Remove License Key…).</li>
+    <li>In Stripe, <b>Webhooks → your endpoint</b> should list the event with a 200 response.</li>
+  </ol>
+  <div class="note warn"><b>Test-mode keys are real keys.</b> They're signed with the real private key, so they unlock the real app. That's why the Buy page stays closed except through your preview link. Don't share the link.</div>
+</section>
+
+<section class="new-page">
+  <h2><span class="n">3</span>Prompt 3: resend page, admin purchases tab, footer</h2>
+  <div class="copywrap"><div class="lbl">Copy · Prompt 3 · Resend, admin, footer</div><button class="cp">Copy</button><pre class="copy">Three small additions for buyers and for me.
+
+1. Page /resend.
+   - Heading &quot;Get your license key again&quot;, an email field, and a button &quot;Email my key&quot;.
+   - On submit, a server function looks up purchases with that email (lowercased) and status &#x27;paid&#x27;. For each one, it re-sends the license email (the same template as the purchase email, with the subject &quot;Your Hearby license key (resent)&quot;).
+   - Whatever happened, show the same message: &quot;If that email bought Hearby, the key is on its way. Check your spam folder if it doesn&#x27;t arrive within a few minutes.&quot; Never reveal whether an email has a purchase, and never show a key on screen.
+   - Limits: at most 3 requests per email address per hour, and 20 per hour from one visitor IP. Over the limit, show the same message and send nothing.
+   - Do not index /resend in search engines.
+
+2. Admin. On the existing key-protected /waitlist admin page, add a &quot;Purchases&quot; tab with one row per purchase: date, email, country, amount, status, test or live, whether the email was sent, and ref. Add a &quot;Resend key&quot; button on each paid row, and a &quot;Hide test purchases&quot; toggle that is on by default. Do not show license keys in the list.
+
+3. Footer. Add &quot;Support: support@hearby.app&quot; as a mailto link.</pre></div>
+  <h4>Check</h4>
+  <ul class="plain">
+    <li>On <code>/resend</code>, enter the email you bought with: the key email arrives again. Enter an address that never bought: the page shows the same message, and nothing is sent.</li>
+    <li>The admin page shows your test purchase under Purchases once "Hide test purchases" is switched off.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Prompt 4: privacy policy and terms</h2>
+  <div class="note warn"><b>Fill in two blanks before pasting:</b> <code>[REFUND_DAYS]</code>, how many days buyers have to ask for a refund (the checklist suggested 30), and <code>[STATE]</code>, the US state whose laws apply (normally the one you live in). Then have a lawyer read both pages before launch; this text isn't legal advice.</div>
+  <div class="copywrap"><div class="lbl">Copy · Prompt 4 · Privacy and terms</div><button class="cp">Copy</button><pre class="copy">Add two pages, /privacy and /terms, in the site&#x27;s existing style, and link both from the footer next to the support address. Use plain, short language. Here are the facts to write from; don&#x27;t add claims beyond them.
+
+/privacy, &quot;Privacy&quot;:
+- The Hearby app sends nothing you select or read anywhere. Speech is generated on your Mac.
+- The app connects to the internet only to download its voice files once (from GitHub) and to check for updates (from GitHub). License keys are checked inside the app, offline.
+- The website keeps: waitlist sign-ups (email, the use you chose, the country for the UK and EU list, the link you came from, and the time); and purchases (email, name, billing country, amount, Stripe order IDs, your license key, and the time).
+- Payments are processed by Stripe, which has its own privacy policy (link it). We never see or store card numbers.
+- License and waitlist emails are sent through Resend.
+- The site is hosted by Lovable. List any analytics or cookies this site actually uses; if it uses none, say &quot;This site uses no tracking cookies.&quot;
+- We don&#x27;t sell or share your information, and we email the waitlist only about Hearby becoming available.
+- To have your information deleted, or for any question, write to support@hearby.app.
+- Hearby is sold by Justin Brundage, an individual, trading as Hearby.
+- &quot;Last updated&quot; with today&#x27;s date.
+
+/terms, &quot;Terms of sale and refunds&quot;:
+- Hearby is sold by Justin Brundage, trading as Hearby. Contact: support@hearby.app.
+- Price: $19 USD, one time, plus sales tax where it applies. No subscription. Updates are included.
+- Hearby is currently sold to buyers in the United States, Canada and Australia. Purchases from other countries are refunded automatically.
+- The license is personal: use Hearby on the Macs you personally use.
+- Hearby&#x27;s source code is open source under the GNU General Public License, version 3 or later, which governs the code and is linked from the app. Buying a license buys a ready-to-use, signed copy, updates and support; it doesn&#x27;t change your rights under the GPL.
+- Free trial: 7 days, with every feature, before buying.
+- Refunds: if Hearby isn&#x27;t right for you, write to support@hearby.app within [REFUND_DAYS] days of purchase for a full refund. No questions asked.
+- The software is provided as is, without warranty, to the extent the law allows.
+- These terms are governed by the laws of [STATE], United States.
+- &quot;Last updated&quot; with today&#x27;s date.
+
+Then, so Stripe Checkout can link to them, tell me the full URLs of both pages.</pre></div>
+  <h4>Afterward, in Stripe</h4>
+  <ul class="plain">
+    <li>Add the two page URLs to Stripe's public details (terms of service, refund policy and privacy policy fields), so Checkout and receipts link to them. Stripe also asks for them when you activate live payments.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">··</span>Not done by these prompts</h2>
+  <ul class="plain">
+    <li><b>The download link is a 404 today.</b> The thank-you page and email point to the newest GitHub release's <code>Hearby.dmg</code>. It starts working when v0.4.0 is published, the last step of checklist section 03. Publish it once the test purchase above works.</li>
+    <li><b>Going live is checklist section 07:</b> live Stripe keys, a live webhook and its secret, a live price ID, then <code>SALES_OPEN</code> set to <code>true</code>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>Hearby Lovable Prompts</span>
+  <span>2026-10-19 · v1.0</span>
+  <span>hearby.app</span>
+</footer>
+
+</div>
+<script>
+document.querySelectorAll('button.cp').forEach(function (b) {
+  var pre = b.parentNode.querySelector('pre');
+  b.setAttribute('aria-label', 'Copy ' + b.parentNode.querySelector('.lbl').textContent.replace(/^Copy · /, ''));
+  b.addEventListener('click', function () {
+    var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(pre.textContent).then(done, function () { select(pre); });
+    } else { select(pre); }
+  });
+});
+function select(el) { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+</script>
+</body>
+</html>

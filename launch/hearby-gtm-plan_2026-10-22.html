@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hearby Go-to-Market Plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500&display=swap">
+<style>
+/* Same look as the launch checklist; adds copy-ready text blocks and settings tables */
+:root {
+  --paper: #fbfbf9; --ink: #16191d; --muted: #5d636b; --rule: #d9dcd8;
+  --accent: #2f5d50; --warn: #8a3b12; --block: #f1f2ee;
+  --display: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Martian Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #15181b; --ink: #e9ebe8; --muted: #a2a8ae; --rule: #33383d;
+    --accent: #7fc0aa; --warn: #f0a173; --block: #1d2125; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #15181b; --ink: #e9ebe8; --muted: #a2a8ae; --rule: #33383d;
+  --accent: #7fc0aa; --warn: #f0a173; --block: #1d2125; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--display); }
+.page { max-width: 820px; margin: 0 auto; padding: 40px 20px 56px; }
+header { border-bottom: 2px solid var(--ink); padding-bottom: 16px; margin-bottom: 8px; }
+.eyebrow { font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: 34px; line-height: 1.1; margin: 8px 0 10px; text-wrap: balance; letter-spacing: -.01em; }
+.lede { margin: 0; color: var(--muted); max-width: 66ch; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 20px; margin: 18px 0 0; padding: 0; }
+.facts div { min-width: 0; }
+.facts dt { font: 500 10px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 3px 0 0; font-weight: 600; }
+section { margin-top: 32px; }
+h2 { display: flex; align-items: baseline; gap: 10px; font-size: 21px; margin: 0 0 4px; padding-top: 10px; border-top: 1px solid var(--rule); break-after: avoid; }
+h2 .n { font: 500 12px/1 var(--mono); color: var(--accent); }
+.why { margin: 0 0 10px; color: var(--muted); font-size: 14px; max-width: 70ch; }
+h3 { font-size: 17px; margin: 26px 0 4px; break-after: avoid; }
+h4 { font: 600 11px/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin: 14px 0 4px; break-after: avoid; }
+p { margin: 6px 0; }
+ul.plain, ol.plain { margin: 6px 0; padding-left: 20px; } ul.plain li, ol.plain li { margin: 3px 0; }
+code { font: 12px/1.4 var(--mono); background: color-mix(in srgb, var(--rule) 45%, transparent); padding: 1px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+.note { border-left: 3px solid var(--accent); padding: 8px 12px; margin: 12px 0 0; font-size: 14px; background: color-mix(in srgb, var(--accent) 7%, transparent); break-inside: avoid; }
+.note.warn { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 8%, transparent); }
+.note b { font-weight: 600; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px 6px 0; border-bottom: 1px dotted var(--rule); }
+th { font: 500 10px/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--ink); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+td code { white-space: nowrap; }
+.tablewrap { overflow-x: auto; }
+.card { border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px 14px; margin: 14px 0; break-inside: avoid-page; }
+.card .meta { display: grid; grid-template-columns: 110px 1fr; gap: 3px 12px; font-size: 13.5px; margin-bottom: 6px; }
+.card .meta dt { font: 500 10px/1.9 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.card .meta dd { margin: 0; min-width: 0; }
+.copywrap { position: relative; margin: 6px 0 0; }
+.copywrap .lbl { font: 500 10px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+pre.copy { margin: 0; padding: 10px 12px; background: var(--block); border: 1px solid var(--rule); border-radius: 4px; font: 13px/1.55 var(--display); white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.copy.title { font-weight: 600; }
+button.cp { position: absolute; top: -3px; right: 0; font: 500 10px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; padding: 5px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); color: var(--ink); cursor: pointer; }
+button.cp:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip { font: 500 10px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; padding: 3px 6px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; color: var(--accent); }
+.chip.warn { color: var(--warn); }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 10px 0; }
+.thumbs figure { margin: 0; } .thumbs img { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; display: block; }
+.thumbs figcaption { font: 11px/1.4 var(--mono); color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+.score td { height: 26px; }
+footer { margin-top: 40px; padding-top: 10px; border-top: 2px solid var(--ink); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font: 11px/1.4 var(--mono); color: var(--muted); }
+.sources { font-size: 12.5px; color: var(--muted); } .sources a { color: inherit; overflow-wrap: anywhere; }
+@media print {
+  @page { size: letter; margin: 0.6in 0.6in 0.7in; }
+  :root, :root[data-theme="dark"] { --paper: #fff; --ink: #000; --muted: #444; --rule: #bbb; --accent: #2f5d50; --warn: #8a3b12; --block: #fff; color-scheme: light; }
+  body { font-size: 10.5pt; }
+  .page { max-width: none; padding: 0; }
+  h1 { font-size: 24pt; }
+  .new-page { break-before: page; }
+  .card { break-inside: auto; }
+  .card h3, .card .meta, .copywrap .lbl { break-after: avoid; }
+  pre.copy { break-inside: auto; }
+  button.cp { display: none; }
+  .note { background: none; }
+  footer { margin-top: 24pt; border-top: 1px solid #000; }
+}
+@media (max-width: 520px) {
+  h1 { font-size: 28px; }
+  .card .meta { grid-template-columns: 1fr; }
+  .card .meta dt { line-height: 1.2; margin-top: 4px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div class="eyebrow">Hearby · Go-to-market</div>
+  <h1>Hearby Go-to-Market Plan</h1>
+  <p class="lede">Hearby is on sale: a 7-day free trial, then $19 once. The Reddit account has 6 karma, and most subreddits silently remove posts from accounts that low, so this week goes into earning karma and preparing Hacker News and Product Hunt. Show HN goes out Tue Oct 27, Product Hunt Thu Oct 29, and the Reddit posts follow one at a time, alongside $100 of Reddit ads. Every block of text marked "Copy" is ready to paste.</p>
+  <dl class="facts">
+    <div><dt>Prep · Oct 22–26</dt><dd>Karma to 50, HN and PH accounts, v0.4.2</dd></div>
+    <div><dt>Launch · Oct 27–29</dt><dd>Show HN, r/vibecoding, Product Hunt</dd></div>
+    <div><dt>Reddit · Oct 30–Nov 7</dt><dd>9 more posts, one a day</dd></div>
+    <div><dt>Ads · Oct 26–Nov 7</dt><dd>$70 test, then $30 on the winner</dd></div>
+  </dl>
+</header>
+
+<section>
+  <h2><span class="n">00</span>Where things stand (Thu Oct 22)</h2>
+  <div class="note"><b>Done:</b> sales are open on hearby.app (US, Canada and Australia). The live checkout, license email and key activation passed a real purchase. v0.4.1 is the current download.</div>
+  <div class="note warn"><b>Still open:</b>
+    <ul class="plain">
+      <li>Refund the test purchase in Stripe, if not done yet, and check the admin page shows it refunded.</li>
+      <li><b>v0.4.2</b> fixes dollar amounts over a billion being read digit by digit. Publish it before Show HN (target Mon Oct 26), together with anything else you find while testing this week.</li>
+      <li><b>Purchase tracking.</b> The home page's Buy link is a plain <code>/buy</code>, so the <code>?ref=</code> tag may be lost on the way to checkout. Ask Lovable: "When a visitor lands on <code>/?ref=r-claudecode</code> and later clicks Buy, is <code>r-claudecode</code> saved with their purchase? If not, keep the first <code>ref</code> in sessionStorage and pass it to <code>/buy</code> and the Stripe checkout metadata."</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>The schedule</h2>
+  <p class="why">One public launch a day, so you can stay with the replies. Times are Eastern.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Date</th><th>What</th><th>Tag</th></tr>
+    <tr><td>Thu Oct 22–Mon Oct 26</td><td>Earn Reddit karma (section 02). Create the HN and Product Hunt accounts and start commenting there. Message the moderators. Prepare the Product Hunt page.</td><td></td></tr>
+    <tr><td>Sat Oct 24 or Sun Oct 25</td><td>Set up the Reddit Ads account (section 07)</td><td></td></tr>
+    <tr><td>Mon Oct 26</td><td>Ads start. Publish v0.4.2. Submit the MacStack listing.</td><td><code>macstack</code></td></tr>
+    <tr><td>Tue Oct 27, 8–10 a.m.</td><td><b>Show HN</b> (section 03)</td><td><code>hn</code></td></tr>
+    <tr><td>Wed Oct 28</td><td>r/vibecoding</td><td><code>r-vibecoding</code></td></tr>
+    <tr><td>Thu Oct 29, 12:01 a.m. Pacific</td><td><b>Product Hunt</b> (section 04)</td><td><code>producthunt</code></td></tr>
+    <tr><td>Fri Oct 30</td><td>r/ClaudeCode</td><td><code>r-claudecode</code></td></tr>
+    <tr><td>Sat Oct 31</td><td>r/SideProject</td><td><code>r-sideproject</code></td></tr>
+    <tr><td>Sun Nov 1</td><td>r/LocalLLaMA (needs 5 karma there)</td><td><code>r-localllama</code></td></tr>
+    <tr><td>Mon Nov 2</td><td>r/cursor. Ads switch to the winner.</td><td><code>r-cursor</code></td></tr>
+    <tr><td>Tue Nov 3</td><td>r/ChatGPTCoding</td><td><code>r-chatgptcoding</code></td></tr>
+    <tr><td>Wed Nov 4</td><td>r/ProductivityApps</td><td><code>r-productivityapps</code></td></tr>
+    <tr><td>Thu Nov 5</td><td>r/ClaudeAI, only once karma is over 50</td><td>none (see Post 8)</td></tr>
+    <tr><td>Fri Nov 6</td><td>r/macapps developer post, once karma is over 50</td><td><code>r-macapps</code></td></tr>
+    <tr><td>Sat Nov 7</td><td>r/ADHD_Programmers, only if the moderators approved</td><td><code>r-adhdprog</code></td></tr>
+  </table></div>
+  <div class="note"><b>If karma is slow:</b> push the remaining Reddit posts back a day at a time. HN, Product Hunt and the ads don't depend on Reddit karma and keep their dates.</div>
+</section>
+
+<section class="new-page">
+  <h2><span class="n">02</span>This week: Reddit karma to 50</h2>
+  <p class="why">Karma is the upvotes your posts and comments have earned. r/ClaudeAI requires more than 50 to post, and many other subreddits silently filter accounts well below that. Comments are the fastest way there: 15 to 20 minutes a day usually takes 3 to 6 days.</p>
+
+  <h4>Every day until you're over 50</h4>
+  <ol class="plain">
+    <li>Open <b>r/applehelp</b> and <b>r/MacOS</b>, sort by <b>New</b>, and answer two or three questions posted in the last hour. These subreddits are full of questions you know the answers to: "app can't be opened" (Gatekeeper), endless Keychain password prompts, Accessibility permissions that look switched on but don't work, menu bar apps.</li>
+    <li>Answer one or two in <b>r/ClaudeCode</b> or <b>r/ClaudeAI</b>: workflow questions, CLAUDE.md, testing, how you keep a large codebase on track. This also gets those moderators used to your name before you post.</li>
+    <li>From Mon Oct 26, add one useful comment a day in <b>r/LocalLLaMA</b> (Mac performance, text-to-speech, Kokoro, sherpa-onnx). You need 5 karma there by Sun Nov 1.</li>
+    <li>Check your total on your profile page.</li>
+  </ol>
+
+  <h4>What gets upvoted</h4>
+  <ul class="plain">
+    <li>Being early. The first useful answer on a new post collects most of the votes.</li>
+    <li>Being specific: the exact setting, the command, what fixed it for you. Short is fine.</li>
+    <li>Smaller, active subreddits. An answer gets seen there; under 200 comments in a huge thread, it doesn't.</li>
+  </ul>
+
+  <h4>What to avoid</h4>
+  <ul class="plain">
+    <li><b>Don't mention Hearby in karma comments.</b> It reads as promotion, gets downvoted, and counts against your self-promotion ratio.</li>
+    <li><b>No karma-farming subreddits</b> (r/FreeKarma4U and similar). Many communities automatically filter accounts that use them.</li>
+    <li><b>Never ask anyone to upvote</b>, on Reddit, HN or Product Hunt. All three detect it and can ban the account and the site.</li>
+    <li>No one-word replies ("this", "great post").</li>
+  </ul>
+
+  <h4>Message the moderators (today)</h4>
+  <p>From each sidebar ("Message the mods"), send this to <b>r/macapps</b>, <b>r/ADHD_Programmers</b> and <b>r/ClaudeAI</b>. Wait for a yes from r/ADHD_Programmers before posting there.</p>
+  <div class="copywrap"><div class="lbl">Copy · Subject</div><button class="cp">Copy</button><pre class="copy title">Developer post request: Hearby (Mac read-aloud for AI replies)</pre></div>
+  <div class="copywrap"><div class="lbl">Copy · Message</div><button class="cp">Copy</button><pre class="copy">Hi mods,
+
+I'm the developer of Hearby, a Mac menu bar app that reads selected text aloud in a natural voice that runs on the Mac itself. It's built for people who read a lot of AI output: it skips Markdown symbols and announces code blocks instead of spelling them out.
+
+It's open source (GPLv3) and sells for $19 once, with a 7-day free trial. I'd like to share it one time, with a 35-second demo, clearly marked as my own project, and ask for feedback.
+
+Is that OK here? If so, is there a flair or thread you'd prefer I use?
+
+Thanks,
+Justin</pre></div>
+
+  <h4>Rules for every Reddit post</h4>
+  <ul class="plain">
+    <li>Post 8 to 10 a.m. Eastern on weekdays, 10 a.m. on weekends. Stay for the first two hours and reply to every comment.</li>
+    <li>Say "I'm the developer" in every post and comment about Hearby.</li>
+    <li>Each subreddit gets its own text, as written below. Leave at least a day between posts.</li>
+    <li>Read the sidebar first. If a post disappears right after you submit it, it was filtered: don't repost, message the moderators.</li>
+    <li>Links end in <code>?ref=</code> plus a tag. Don't add <code>utm_source</code>; the site reads it first and it would replace the tag.</li>
+    <li>For posts with the demo: on the <b>Text</b> tab, drag <code>launch/ads/hearby-ad-video_2026-10-19.mp4</code> into the top of the body, or use the <b>Images &amp; Video</b> tab and paste the text in the box under the video. If the subreddit allows neither, post the text alone.</li>
+  </ul>
+</section>
+
+<section class="new-page">
+  <h2><span class="n">03</span>Hacker News: Show HN (Tue Oct 27)</h2>
+  <p class="why">Show HN has no karma minimum, and its rule that people must be able to try the thing is met by the free trial. It rewards plain technical writing and punishes marketing tone.</p>
+
+  <h4>This week</h4>
+  <ul class="plain">
+    <li>Create an account at news.ycombinator.com today. New accounts show in green for their first two weeks, which invites some doubt, so leave a few thoughtful comments on technical threads before Tuesday (Swift, macOS, local AI, open source).</li>
+    <li>Make sure v0.4.2 is published and the GitHub README explains what Hearby is, how to build it, and the license. HN readers will open the repository first.</li>
+  </ul>
+
+  <h4>On the day</h4>
+  <ul class="plain">
+    <li>Submit between 8 and 10 a.m. Eastern. URL: <code>https://github.com/HearbyApp/Hearby</code>. Title below, exactly as written (HN rewrites titles with marketing words).</li>
+    <li>Post the first comment right away.</li>
+    <li>Stay most of the day. Reply to every comment, including harsh ones, with facts and without defensiveness. Thank people for bug reports.</li>
+    <li><b>Don't share the link asking for upvotes</b>, and don't have friends upvote from the same network. HN detects voting rings and buries the post.</li>
+    <li>If it gets no traction, don't resubmit the same week. HN moderators sometimes offer a second chance by email; otherwise wait a few weeks and try again with a different angle.</li>
+    <li>Expect: "why pay for GPL software", "macOS already does this", privacy, voice quality compared with Apple's voices, Intel speed. Section 06 has answers.</li>
+  </ul>
+
+  <div class="copywrap"><div class="lbl">Copy · Title</div><button class="cp">Copy</button><pre class="copy title">Show HN: Hearby – Mac read-aloud for AI replies, voice runs on-device (GPLv3)</pre></div>
+  <div class="copywrap"><div class="lbl">Copy · First comment</div><button class="cp">Copy</button><pre class="copy">I built Hearby because I was skimming long AI replies and missing the one line that mattered. Select text anywhere on a Mac, press ⌃⌥S, and it reads the text aloud with Kokoro-82M running locally through sherpa-onnx.
+
+Most of the work went into what happens before synthesis: Markdown symbols are dropped, code blocks are announced ("Code block: 40 lines of Swift") instead of spelled out, and file paths become file names. On the demo reply that's 17 seconds instead of 48.
+
+A few things that might interest people here:
+- sherpa-onnx is statically linked into a universal binary, so there's no Python or server. The fp32 model is about 350 MB, downloaded once.
+- Kokoro can only take about 510 phoneme tokens per call, and the library exits the process if you go over. Hearby splits text into pieces of at most 180 characters.
+- License keys are Ed25519-signed and checked offline, so there's no activation server.
+
+It's GPLv3 because espeak-ng is linked in for words outside the lexicon. The source is all here. The signed build is $19 once, with a 7-day free trial: https://hearby.app/?ref=hn
+
+I'd like feedback on the Markdown-to-speech rules in particular. What would you want read, skipped or summarized?</pre></div>
+</section>
+
+<section class="new-page">
+  <h2><span class="n">04</span>Product Hunt (Thu Oct 29)</h2>
+  <p class="why">Each Product Hunt day starts at 12:01 a.m. Pacific and runs 24 hours. Schedule the launch ahead, so it goes live on its own, and be around from about 7 a.m. Eastern to answer comments.</p>
+
+  <h4>This week</h4>
+  <ul class="plain">
+    <li>Create an account at producthunt.com today, with a photo, a real name and a short bio ("Developer of Hearby"). Product Hunt may limit what brand-new accounts can do, so don't leave this to the day before. Upvote and comment on a few products this week.</li>
+    <li>Build the launch page (Submit → New product) and schedule it for Thu Oct 29. Fill it in from the table below.</li>
+    <li>Make a list of 10 or so people who will genuinely try Hearby that day and leave an honest comment. Ask for feedback, never for upvotes: Product Hunt penalizes upvote requests.</li>
+  </ul>
+
+  <div class="tablewrap"><table>
+    <tr><th>Field</th><th>Value</th></tr>
+    <tr><td>Name</td><td>Hearby</td></tr>
+    <tr><td>Link</td><td><code>https://hearby.app/?ref=producthunt</code></td></tr>
+    <tr><td>Thumbnail</td><td><code>website/assets/hearby-icon_v1.0.png</code> (square; Product Hunt asks for 240×240)</td></tr>
+    <tr><td>Gallery</td><td>The demo video first, then <code>launch/ads/hearby-ad-rewrites_2026-10-19.png</code> and <code>hearby-ad-private_2026-10-19.png</code>. Product Hunt suggests 1270×760, so check the crop in the preview. A screenshot of the menu-bar panel helps too.</td></tr>
+    <tr><td>Topics</td><td>Mac, Productivity, Artificial Intelligence, Open Source</td></tr>
+    <tr><td>Pricing</td><td>Paid, with a free trial</td></tr>
+    <tr><td>Other links</td><td><code>https://github.com/HearbyApp/Hearby</code></td></tr>
+  </table></div>
+
+  <div class="copywrap"><div class="lbl">Copy · Tagline (60 characters max)</div><button class="cp">Copy</button><pre class="copy title">Read any text aloud on your Mac, with an on-device voice</pre></div>
+  <div class="copywrap"><div class="lbl">Copy · Description (260 characters max)</div><button class="cp">Copy</button><pre class="copy">Select text in any app and press ⌃⌥S to hear it in a natural voice. The voice runs entirely on your Mac: no cloud, no account, works offline. It skips Markdown and code symbols, so AI replies sound right. Open source. 7-day free trial, then $19 once.</pre></div>
+  <div class="copywrap"><div class="lbl">Copy · Maker's first comment</div><button class="cp">Copy</button><pre class="copy">Hi Product Hunt, I'm Justin, and I built Hearby.
+
+I read a lot of AI output, and I kept skimming long replies and missing the one line that mattered. Listening while I look at the code works better for me, but every read-aloud tool I tried either read the Markdown literally ("asterisk asterisk backtick") or sent my text to the cloud to make its voice.
+
+Hearby does neither:
+• The voice (Kokoro) runs on your Mac. Nothing you select is uploaded, and it works with Wi-Fi off.
+• It cleans text up first: code blocks become "Code block: 40 lines of Swift", URLs and file paths are shortened, symbols are skipped.
+• It works everywhere you can select text: Mail, Safari, PDFs, Slack, terminals, VS Code, Cursor.
+
+It's open source (GPLv3), with no account and no subscription: a 7-day free trial with every feature, then $19 once.
+
+I'd love to hear what you'd use it for, and what it reads badly. I'm here all day.</pre></div>
+
+  <h4>Other listings (Mon Oct 26)</h4>
+  <p>MacStack and similar Mac app directories. If the site has listing fields:</p>
+  <ul class="plain">
+    <li><b>Tagline:</b> Read-aloud for Mac with a natural voice that never leaves your computer</li>
+    <li><b>Short description:</b> Select text in any app and press ⌃⌥S to hear it in a natural voice. The voice runs entirely on your Mac: no cloud, no account, works offline. Open source. $19 once with a 7-day free trial.</li>
+    <li><b>Category:</b> Productivity (or Accessibility). <b>Requirements:</b> macOS 13.4+, Apple Silicon or Intel. <b>Link:</b> <code>https://hearby.app/?ref=macstack</code></li>
+  </ul>
+</section>
+
+<section class="new-page">
+  <h2><span class="n">05</span>The Reddit posts</h2>
+  <p class="why">In the order they go out. Posts 8 and 9 wait until your karma is over 50.</p>
+  <div class="card">
+    <h3>Post 1 · r/vibecoding</h3>
+    <dl class="meta">
+      <dt>When</dt><dd>Wed Oct 28, 9:00 a.m. Eastern</dd>
+      <dt>Post type</dt><dd>Text post, with the demo video at the top of the body</dd>
+      <dt>Flair</dt><dd>Claude Code, if offered</dd>
+      <dt>Rules</dt><dd>Project posts must explain how you built it: tools, workflow, and build insights. "Just dropping a link" is removed. This post is built to that format.</dd>
+    </dl>
+    <div class="copywrap"><div class="lbl">Copy · Title</div><button class="cp">Copy</button><pre class="copy title">I vibe-coded a paid Mac app with Claude Code: text-to-speech that runs on-device. Here's the stack and the bugs that almost sank it</pre></div>
+    <div class="copywrap"><div class="lbl">Copy · Body</div><button class="cp">Copy</button><pre class="copy">**The project:** Hearby, a Mac menu bar app. Select text anywhere, press ⌃⌥S, and it reads it aloud in a natural voice that runs on your Mac. It's built for AI replies: it skips Markdown symbols and announces code blocks ("Code block: 40 lines of Swift") instead of spelling them out. The video shows a reply read as written (48 s) vs by Hearby (17 s).
+
+**How I built it**
+
+Tools:
+- **Claude Code** for nearly all the code, in the terminal
+- **Swift + SwiftUI**, with XcodeGen so the Xcode project is a small YAML file Claude can edit, instead of a .pbxproj it can mangle
+- **Kokoro-82M** (the voice model) running through **sherpa-onnx**, statically linked so there's no Python and no server
+- **Sparkle** for auto-updates, GitHub Releases for hosting
+- **Lovable** for the website, **Stripe** for checkout, **Resend** to email license keys
+
+Workflow that worked:
+1. I described the behavior in plain English ("when the selection is a Markdown code block, say how many lines and what language"). Claude wrote it and a unit test with it.
+2. I tested by ear on real text: long emails, Claude replies, PDFs. Most bugs only showed up there.
+3. The test suite (70 tests now) runs before every release. The release script also launches the built app with a `--self-test` flag that synthesizes one sentence, so a broken voice fails the build instead of shipping.
+4. One script builds, signs, notarizes, packages the DMG and writes the update feed. Claude wrote it; I only run it.
+
+**Things I learned the hard way**
+
+- **Check your dependencies' licenses first.** The speech library links espeak-ng, which is GPLv3, so the whole app had to be open source. I'm selling the signed build ($19) and the code is public.
+- **When an app silently quits, read stderr.** Hearby kept closing a minute into long emails, with no crash report. Running the binary from Terminal showed the voice library hitting a hard 510-token limit and calling exit(). The fix was to split text into pieces of 180 characters or fewer. Claude found it in minutes once it could see the log.
+- **Numbers came out in Mandarin.** The model bundle shipped with Chinese number rules turned on. I removed those rules and had Claude write an English number speller.
+- **The macOS Keychain will bite you.** My debug build and the release build are signed differently. Data saved by one made the other ask for the Mac password forever. The fix: separate Keychain names for debug builds, and turn off Keychain prompts entirely.
+- **Notarization:** Apple took about two days the first time and about a minute every time after. Sign the DMG too, or Gatekeeper rejects the download.
+- **License keys without a server:** each key is a signed blob (Ed25519). The app checks it offline with a public key, so there's no activation server to keep running.
+
+**Links**
+- Source (GPLv3): https://github.com/HearbyApp/Hearby
+- App: $19 once, with a 7-day free trial: https://hearby.app/?ref=r-vibecoding
+
+I'm the developer. Happy to go deeper on any part of the stack, or on how I kept Claude on track in a codebase this size.</pre></div>
+  </div>
+
+  <div class="card">
+    <h3>Post 2 · r/ClaudeCode</h3>
+    <dl class="meta">
+      <dt>When</dt><dd>Fri Oct 30, 9:00 a.m. Eastern</dd>
+      <dt>Post type</dt><dd>Video post (upload the demo), with the body text below</dd>
+      <dt>Flair</dt><dd>Showcase or Tool, if offered</dd>
+    </dl>
+    <div class="copywrap"><div class="lbl">Copy · Title</div><button class="cp">Copy</button><pre class="copy title">I listen to Claude Code's explanation now and keep my eyes on the diff</pre></div>
+    <div class="copywrap"><div class="lbl">Copy · Body</div><button class="cp">Copy</button><pre class="copy">A small workflow change that stuck for me: instead of reading Claude Code's explanation and then the diff, I listen to the explanation while I read the diff.
+
+I built a Mac menu bar app for it called Hearby. Select the reply, press ⌃⌥S, and it reads the reply in a natural voice that runs locally. It rewrites the Markdown before speaking, so you hear "parse HTML Response" instead of "asterisk asterisk backtick", and a code block becomes "Code block: 12 lines of Python" instead of being spelled out.
+
+The video shows the same reply read as written (48 seconds) and by Hearby (17 seconds).
+
+Things that are specific to Claude Code:
+- In terminals that capture the mouse, Hearby copies the selection for you and puts your clipboard back afterward.
+- The ⏺ and ⎿ markers are dropped, and long file paths are shortened to the file name.
+
+It runs offline on macOS 13.4 or later and is open source (GPLv3): https://github.com/HearbyApp/Hearby
+It's $19 once, with a 7-day free trial: https://hearby.app/?ref=r-claudecode
+
+I'm the developer. Happy to answer anything.</pre></div>
+  </div>
+
+  <div class="card">
+    <h3>Post 3 · r/SideProject</h3>
+    <dl class="meta">
+      <dt>When</dt><dd>Sat Oct 31, 10:00 a.m. Eastern</dd>
+      <dt>Post type</dt><dd>Text post, with the demo video in the body</dd>
+      <dt>Also do</dt><dd>Leave real comments on 3 or 4 other people's projects the same day. This community expects it.</dd>
+    </dl>
+    <div class="copywrap"><div class="lbl">Copy · Title</div><button class="cp">Copy</button><pre class="copy title">I shipped a paid, open-source Mac app. Four things I didn't expect.</pre></div>
+    <div class="copywrap"><div class="lbl">Copy · Body</div><button class="cp">Copy</button><pre class="copy">Hearby reads text aloud on a Mac, mainly AI replies: select, press ⌃⌥S, listen. It cleans up Markdown and code before speaking, and the voice runs on the Mac instead of in the cloud. Things I learned getting it out the door:
+
+1. Choosing a voice model meant choosing a license. The speech library I used links espeak-ng, which is GPLv3, so the whole app had to be open source under GPLv3. I'm selling the signed build for $19 and the code is on GitHub. Check what your dependencies link before you plan a closed-source business.
+
+2. Apple's first notarization for a new developer team took about two days. Every one after that took about a minute. Don't schedule a launch around your first one.
+
+3. A notarized app inside an unsigned DMG still fails Gatekeeper's check of the download. Sign the disk image too.
+
+4. The voice bundle shipped with Chinese number-reading rules turned on. For a while, every number in English text was read in Mandarin. I removed those rules and wrote my own number speller.
+
+The demo shows the same AI reply read as written (48 s) and by Hearby (17 s).
+
+Site, with a 7-day free trial: https://hearby.app/?ref=r-sideproject
+Source: https://github.com/HearbyApp/Hearby
+
+Feedback on the landing page is very welcome, especially whether the pricing section is clear.</pre></div>
+  </div>
+
+  <div class="card">
+    <h3>Post 4 · r/LocalLLaMA</h3>
+    <dl class="meta">
+      <dt>When</dt><dd>Sun Nov 1, 10:00 a.m. Eastern. The week before, leave a few useful comments there so you have the 5 karma needed to post.</dd>
+      <dt>Post type</dt><dd>Text post, with the demo video in the body</dd>
+      <dt>Flair</dt><dd>Resources or Other, whichever fits a project write-up</dd>
+    </dl>
+    <div class="copywrap"><div class="lbl">Copy · Title</div><button class="cp">Copy</button><pre class="copy title">Kokoro-82M as a fully offline Mac read-aloud app: notes from shipping it (sherpa-onnx, Markdown-aware)</pre></div>
+    <div class="copywrap"><div class="lbl">Copy · Body</div><button class="cp">Copy</button><pre class="copy">I shipped a Mac app that uses Kokoro v1.0 (82M) to read selected text aloud, entirely on-device. Some notes in case they're useful to anyone doing the same:
+
+- Runtime: sherpa-onnx 1.13.2 with ONNX Runtime, statically linked into a universal binary (Apple Silicon and Intel). fp32 model, about 350 MB, downloaded once.
+- Speech starts in a second or two on Apple Silicon.
+- Kokoro falls back to espeak-ng for words not in its lexicon. espeak-ng is GPLv3, so the whole app is GPLv3. Source: https://github.com/HearbyApp/Hearby
+- Gotcha: the model bundle includes Chinese text-normalization rules (*-zh.fst). With them loaded, numbers in English text came out in Mandarin. I removed them and wrote a small number speller.
+- The biggest quality improvement wasn't the model. It was rewriting LLM output before synthesis: code blocks become "Code block: 40 lines of Swift", **foo()** becomes "foo", file paths become file names, and terminal symbols are dropped. The video shows a reply read as written (48 s) and after rewriting (17 s).
+
+It's a paid app ($19 once, with a 7-day free trial), and all of the source is public. Site: https://hearby.app/?ref=r-localllama
+
+Questions for this sub: has anyone found a small local TTS model that beats Kokoro for long-form reading at similar speed? And has anyone gotten reliable word-level timing out of Kokoro?</pre></div>
+  </div>
+
+  <div class="card">
+    <h3>Post 5 · r/cursor</h3>
+    <dl class="meta">
+      <dt>When</dt><dd>Mon Nov 2, 9:00 a.m. Eastern</dd>
+      <dt>Post type</dt><dd>Video post (upload the demo), with the body text below</dd>
+      <dt>Flair</dt><dd>Showcase or Resources, if offered</dd>
+    </dl>
+    <div class="copywrap"><div class="lbl">Copy · Title</div><button class="cp">Copy</button><pre class="copy title">Hearing Cursor's chat replies instead of reading them (Mac app, voice runs locally)</pre></div>
+    <div class="copywrap"><div class="lbl">Copy · Body</div><button class="cp">Copy</button><pre class="copy">Cursor's agent explains a lot, and I kept skimming past the important line. So I built Hearby: select any reply in Cursor (or a terminal, or a browser), press ⌃⌥S, and it reads the reply aloud.
+
+The difference from the Mac's built-in Speak Selection is that Hearby understands Markdown and code. It doesn't say "backtick" or spell out a URL. It announces "Code block: 20 lines of TypeScript" and reads the explanation around it. The video compares the two on the same reply: 48 seconds as written, 17 seconds with Hearby.
+
+- The voice runs on your Mac, so your code isn't sent anywhere
+- macOS 13.4 or later, Apple Silicon and Intel
+- Open source (GPLv3): https://github.com/HearbyApp/Hearby
+- $19 once, with a 7-day free trial: https://hearby.app/?ref=r-cursor
+
+I'm the developer. What would make this worth keeping running in your menu bar?</pre></div>
+  </div>
+
+  <div class="card">
+    <h3>Post 6 · r/ChatGPTCoding</h3>
+    <dl class="meta">
+      <dt>When</dt><dd>Tue Nov 3, 9:00 a.m. Eastern</dd>
+      <dt>Post type</dt><dd>Text post, with the demo video at the top of the body. Check the sidebar: some coding subreddits want self-promotion in a weekly thread or with a specific flair.</dd>
+    </dl>
+    <div class="copywrap"><div class="lbl">Copy · Title</div><button class="cp">Copy</button><pre class="copy title">I stopped reading ChatGPT's long explanations and started listening to them while I read the code</pre></div>
+    <div class="copywrap"><div class="lbl">Copy · Body</div><button class="cp">Copy</button><pre class="copy">ChatGPT, Codex and the other coding agents explain a lot, and I kept skimming the explanation, missing the one line that mattered, and scrolling back up. What worked better for me: listen to the explanation while my eyes stay on the code.
+
+Every text-to-speech tool I tried made that worse, not better, because they read Markdown literally. You get "asterisk asterisk", "backtick", full URLs, and code read out line by line. So I built Hearby, a Mac menu bar app that cleans up AI output before speaking it:
+
+- `getUserById()` is read as "get User By Id", not spelled out with symbols
+- A 30-line code block becomes "Code block: 30 lines of Python", and it moves on to the explanation
+- Long file paths become just the file name
+- Headings, bullets and bold markers are spoken as plain sentences
+
+The video shows the same reply read as written (48 seconds) and by Hearby (17 seconds).
+
+How it works: select the reply anywhere (ChatGPT in the browser or the app, Codex CLI or any terminal, VS Code, Cursor), press ⌃⌥S, and it reads. ⌃⌥X stops.
+
+- The voice (Kokoro) runs on your Mac, so your code and prompts aren't sent anywhere
+- macOS 13.4 or later, Apple Silicon and Intel
+- Open source (GPLv3): https://github.com/HearbyApp/Hearby
+- $19 once, with a 7-day free trial: https://hearby.app/?ref=r-chatgptcoding
+
+I'm the developer. What would you want done with code blocks: skipped, announced like now, or read in full?</pre></div>
+  </div>
+
+  <div class="card">
+    <h3>Post 7 · r/ProductivityApps</h3>
+    <dl class="meta">
+      <dt>When</dt><dd>Wed Nov 4, 9:00 a.m. Eastern</dd>
+      <dt>Post type</dt><dd>Text post. Use a Mac or Tool flair if one exists. The angle here is privacy: nothing leaves the Mac.</dd>
+    </dl>
+    <div class="copywrap"><div class="lbl">Copy · Title</div><button class="cp">Copy</button><pre class="copy title">I wanted read-aloud for my Mac that never sends my text anywhere, so I built one</pre></div>
+    <div class="copywrap"><div class="lbl">Copy · Body</div><button class="cp">Copy</button><pre class="copy">Most of the natural-sounding read-aloud apps I tried make their voices in the cloud. That means every email, contract or client document you have read to you gets uploaded to someone's server first. I didn't want that, so I built Hearby.
+
+Select text in any app, press ⌃⌥S, and Hearby reads it aloud in a natural voice. The voice model (Kokoro) runs entirely on your Mac.
+
+What "local" means here, specifically:
+- Your text never leaves the Mac. No cloud voices, no API calls while it reads.
+- It works with Wi-Fi off. Try it: turn off Wi-Fi and it keeps talking.
+- No account, no sign-in, no analytics.
+- The license key is checked offline too, so it keeps working if I disappear.
+- It goes online for exactly two things: downloading the voice once (about 350 MB) and checking for app updates.
+
+You don't have to take my word for any of that. Hearby is open source (GPLv3), and the code is here: https://github.com/HearbyApp/Hearby
+
+Other things it does:
+- Works in Mail, Safari, PDFs, Notes, Slack, terminals and code editors
+- Skips Markdown symbols and URLs instead of reading them out, which helps a lot with AI chat replies
+- 28 English voices, adjustable speed, and an optional caption that shows the text as it's read
+- macOS 13.4 or later, Apple Silicon and Intel
+
+It's $19 once, no subscription, with a 7-day free trial: https://hearby.app/?ref=r-productivityapps
+
+I'm the developer, so I'd like to hear what you use read-aloud for, and what would make an app like this worth keeping in your menu bar.</pre></div>
+  </div>
+
+  <div class="card">
+    <h3>Post 8 · r/ClaudeAI (only once karma is over 50)</h3>
+    <dl class="meta">
+      <dt>When</dt><dd>Thu Nov 5, 9:00 a.m. Eastern, or the first weekday after your karma passes 50</dd>
+      <dt>Post type</dt><dd>Text post, with the demo video at the top of the body</dd>
+      <dt>Flair</dt><dd>The flair for projects you built</dd>
+      <dt>Rules</dt><dd>Account karma over 50. Built with Claude by you, with a detailed account of how Claude helped. Must say it's free to try. Minimal promotional language. <b>No referral links</b>, so this post uses a plain link with no <code>?ref=</code> tag. Sales from it will show no source.</dd>
+    </dl>
+    <div class="copywrap"><div class="lbl">Copy · Title</div><button class="cp">Copy</button><pre class="copy title">I built a Mac app with Claude Code that reads Claude's replies aloud, without the asterisks and backticks</pre></div>
+    <div class="copywrap"><div class="lbl">Copy · Body</div><button class="cp">Copy</button><pre class="copy">**What it is:** Hearby, a Mac menu bar app. Select a reply in Claude Code, Claude in the browser or the Claude app, press ⌃⌥S, and it reads the reply in a natural voice. The voice model runs on your Mac, so nothing you select is uploaded.
+
+**What it does differently from macOS Speak Selection:** it rewrites Markdown before speaking.
+- **parseHTMLResponse()** is read as "parse HTML Response"
+- A 40-line code block becomes "Code block: 40 lines of Swift"
+- /Users/you/Projects/app/src/main.swift becomes "main.swift"
+- Claude Code's ⏺ and ⎿ markers are skipped
+
+On the reply in the video, reading it as written takes 48 seconds; Hearby takes 17. In terminals that capture the mouse, it copies the selection itself and puts your clipboard back afterward.
+
+**How Claude helped:** I built it with Claude Code, and it wrote nearly all of the code.
+- **The Markdown-to-speech rules.** I pasted real Claude replies that sounded wrong, described what a person would say instead, and Claude wrote the rule with a unit test for it. That loop produced most of the 70 tests.
+- **Debugging a silent crash.** Hearby quit a minute into long emails with no crash report. Claude had me run the app from Terminal to capture its error output, spotted the voice library's 510-token limit, and split the text into short pieces.
+- **The release pipeline.** Claude wrote the script that builds, signs, notarizes and packages the app, and the offline license-key check (Ed25519, no server).
+- **What I did:** decided what it should sound like, tested everything by ear, and made the calls on licensing, pricing and design.
+
+**Details**
+- **Free to try:** 7-day free trial with every feature, then $19 once (no subscription)
+- macOS 13.4 or later, Apple Silicon and Intel
+- Open source (GPLv3): https://github.com/HearbyApp/Hearby
+- Site and download: https://hearby.app
+
+Two questions for people who read a lot of Claude output:
+1. Code blocks: skip them, announce them (what it does now), or read them?
+2. Would you use a hotkey that reads Claude's last reply without selecting it first?</pre></div>
+  </div>
+
+  <div class="card">
+    <h3>Post 9 · r/macapps (developer post, once karma is over 50)</h3>
+    <dl class="meta">
+      <dt>When</dt><dd>Fri Nov 6, after 1:00 p.m. Eastern, once your karma is over 50</dd>
+      <dt>Where</dt><dd>A standalone post, which uses your one developer post for 30 days. If the rules or the moderators say no, paste the body as a comment in the pinned monthly promotion thread instead.</dd>
+      <dt>Post type</dt><dd>Text post, with the demo video in the body. Use the developer or self-promotion flair.</dd>
+    </dl>
+    <div class="copywrap"><div class="lbl">Copy · Title</div><button class="cp">Copy</button><pre class="copy title">[Developer] Hearby: read-aloud for Mac that skips Markdown and code symbols, with an on-device voice ($19 once, 7-day free trial)</pre></div>
+    <div class="copywrap"><div class="lbl">Copy · Body</div><button class="cp">Copy</button><pre class="copy">**Hearby**: reads selected text aloud in a natural on-device voice, and cleans up Markdown and code first
+
+**Problem:** macOS Spoken Content reads exactly what you select, symbols included. Most natural-sounding read-aloud apps make their voices in the cloud, so your text goes to their servers.
+
+**What it does:** select text anywhere, press ⌃⌥S (or use the Services menu). The voice (Kokoro) runs on your Mac and works with Wi-Fi off. It's tuned for AI replies and code: it announces "Code block: 40 lines of Swift" instead of spelling it out, and drops ** ` # and similar symbols. Works in Terminal, iTerm2, VS Code, Cursor, browsers, Mail and PDFs.
+
+**Comparable apps:** macOS Spoken Content (built in), Speechify ($139/yr), NaturalReader, and open-source Kokoro wrappers such as MoxSpeak. Hearby differs in being Markdown- and code-aware, working in terminals, and running on Intel as well as Apple Silicon.
+
+**Pricing:** $19 once, no subscription, with a 7-day free trial. Updates included. Open source (GPLv3).
+
+**Requirements:** macOS 13.4 or later, a one-time voice download of about 350 MB.
+
+Download the 7-day trial: https://hearby.app/?ref=r-macapps
+Disclosure: I'm the developer.</pre></div>
+  </div>
+
+  <div class="card">
+    <h3>Post 10 · r/ADHD_Programmers (only if the moderators approved it)</h3>
+    <dl class="meta">
+      <dt>When</dt><dd>Sat Nov 7, 10:00 a.m. Eastern</dd>
+      <dt>Post type</dt><dd>Text post. Start the body with "Posted with moderator approval."</dd>
+    </dl>
+    <div class="copywrap"><div class="lbl">Copy · Title</div><button class="cp">Copy</button><pre class="copy title">For anyone who loses the thread in long AI replies: does listening help you?</pre></div>
+    <div class="copywrap"><div class="lbl">Copy · Body</div><button class="cp">Copy</button><pre class="copy">Posted with moderator approval.
+
+AI coding tools answer in walls of text. I kept skimming, missing the one line that mattered, and scrolling back up. Listening to the reply while looking at the code turned out to work better for me, so I built a Mac app for it: select text, press ⌃⌥S, and it reads the text aloud in a natural voice. It skips Markdown symbols and announces code blocks instead of reading them line by line.
+
+I'm curious whether this matches anyone else's experience:
+- Do you already use text-to-speech for long replies or docs? Which tool?
+- Does listening help you keep your place, or is it one more distraction?
+
+If you want to try it: https://hearby.app/?ref=r-adhdprog. It's open source and $19 once, with a 7-day free trial. I'm the developer.</pre></div>
+  </div>
+</section>
+
+<section class="new-page">
+  <h2><span class="n">06</span>Reply bank</h2>
+  <p class="why">The same five questions come up in nearly every thread. Rewrite these in your own words so they don't read like copy-paste.</p>
+  <div class="copywrap"><div class="lbl">Copy · "Why pay if it's open source?"</div><button class="cp">Copy</button><pre class="copy">Fair question. You can build it yourself from the source, and the README explains how. The $19 pays for the signed and notarized build, automatic updates, and my time keeping it working.</pre></div>
+  <div class="copywrap"><div class="lbl">Copy · "macOS already does this"</div><button class="cp">Copy</button><pre class="copy">It does, and Apple's downloadable Premium and Siri voices are good. Try them. The difference is what gets read: Spoken Content reads exactly what you select, so you hear "asterisk asterisk backtick" and full URLs. Hearby rewrites Markdown and code first, and has a shortcut that works in terminals.</pre></div>
+  <div class="copywrap"><div class="lbl">Copy · "MoxSpeak / other Kokoro apps do this"</div><button class="cp">Copy</button><pre class="copy">They're good, and they use the same voice model. Hearby is built around reading AI output: it handles Markdown and code, works in terminals that capture the mouse, and runs on Intel Macs as well as Apple Silicon.</pre></div>
+  <div class="copywrap"><div class="lbl">Copy · "Does it send my text anywhere?"</div><button class="cp">Copy</button><pre class="copy">No. The voice model runs on your Mac. Hearby goes online only to download the voice once and to check for app updates. Turn off Wi-Fi and it keeps talking.</pre></div>
+  <div class="copywrap"><div class="lbl">Copy · "Windows? Linux? Other languages?"</div><button class="cp">Copy</button><pre class="copy">Mac only for now, with 28 English voices (American and British). If there's real demand for something else, I'd like to hear it. Which platform or language would you want?</pre></div>
+  <div class="note"><b>Wording rule:</b> Hearby is open source, never "free" or "free software". The 7-day trial may be called a free trial.</div>
+</section>
+
+<section class="new-page">
+  <h2><span class="n">07</span>Reddit ads ($70, Oct 26–Nov 1)</h2>
+  <p class="why">Two ad groups, $5 a day each for 7 days, aimed at two different audiences. The goal is to learn which audience is cheaper to reach and more likely to buy, not to make the money back yet.</p>
+
+  <h3>Set up the account (Sat Oct 24 or Sun Oct 25)</h3>
+  <ul class="plain">
+    <li>Go to ads.reddit.com and sign in with the same Reddit account. Create a business named "Hearby", set the time zone to US Eastern and the currency to USD, and add a card.</li>
+    <li>If Ads Manager offers a different option or name for a setting, keep the intent: desktop Macs, the US, Canada and Australia, in-feed only, $5 a day per ad group.</li>
+  </ul>
+
+  <h3>Campaign</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Setting</th><th>Value</th></tr>
+    <tr><td>Campaign name</td><td><code>Hearby launch · audience test</code></td></tr>
+    <tr><td>Objective</td><td><b>Traffic</b> (clicks to the site). Don't use Conversions: at $5 a day there are too few purchases for Reddit to learn from.</td></tr>
+    <tr><td>Campaign spending limit</td><td><b>$100</b>, if the field is offered. It's a hard stop in case anything is set wrong.</td></tr>
+    <tr><td>Campaign budget optimization</td><td><b>Off</b>. Each ad group needs its own $5, or Reddit puts all the money on one of them.</td></tr>
+  </table></div>
+
+  <h3>Ad group A: people coding with AI</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Setting</th><th>Value</th></tr>
+    <tr><td>Name</td><td><code>A · AI coders</code></td></tr>
+    <tr><td>Communities</td><td>r/ClaudeAI, r/ClaudeCode, r/Anthropic, r/cursor, r/ChatGPTCoding, r/vibecoding, r/LocalLLaMA, r/OpenAI, r/webdev, r/swift, r/iOSProgramming, r/ExperiencedDevs</td></tr>
+    <tr><td>Expand targeting</td><td><b>Off</b>. If Ads Manager calls the audience too small, turn it on rather than adding unrelated communities.</td></tr>
+    <tr><td>Locations</td><td>United States, Canada, Australia. Not the UK or EU: Hearby isn't sold there yet (no VAT registration), so ads there would only add to the UK and EU waitlist.</td></tr>
+    <tr><td>Devices</td><td><b>Desktop</b> only. If an operating-system choice is offered, pick <b>macOS</b>. Phone users can't install a Mac app from the ad.</td></tr>
+    <tr><td>Placement</td><td><b>Feed</b> only. Turn off the conversation (comment-page) placement.</td></tr>
+    <tr><td>Schedule</td><td>Start Mon Oct 26, 12:00 a.m. Eastern. End Sun Nov 1, 11:59 p.m. Eastern. Run all hours.</td></tr>
+    <tr><td>Daily budget</td><td><b>$5.00</b></td></tr>
+    <tr><td>Bidding</td><td><b>Automatic (lowest cost)</b> to start. If a click averages more than about $2 after two days, switch to a manual bid of $1.00 per click. Reddit stops showing ads whose bid is too low, so watch impressions after switching.</td></tr>
+  </table></div>
+
+  <h3>Ad group B: Mac power users</h3>
+  <p>Duplicate ad group A, then change only these settings:</p>
+  <div class="tablewrap"><table>
+    <tr><th>Setting</th><th>Value</th></tr>
+    <tr><td>Name</td><td><code>B · Mac users</code></td></tr>
+    <tr><td>Communities</td><td>r/macapps, r/MacOS, r/mac, r/apple, r/macbookpro, r/MacStudio, r/productivity, r/ProductivityApps, r/accessibility</td></tr>
+  </table></div>
+
+  <h3>The four ads</h3>
+  <p>Two ads in each ad group: one video and one image. Turn on comments for each ad if the option exists, and check them once a day; people ask the same questions as in section 06. Keep every headline under 150 characters.</p>
+  <div class="thumbs">
+    <figure><img src="ads/hearby-ad-rewrites_2026-10-19.png" alt="Ad image: Hear what your AI meant. Not the asterisks."><figcaption>ads/hearby-ad-rewrites_2026-10-19.png · 1440×1080</figcaption></figure>
+    <figure><img src="ads/hearby-ad-private_2026-10-19.png" alt="Ad image: A natural voice that never leaves your Mac."><figcaption>ads/hearby-ad-private_2026-10-19.png · 1440×1080</figcaption></figure>
+  </div>
+  <p style="font-size:13px;color:var(--muted)">Video for both video ads: <code>ads/hearby-ad-video_2026-10-19.mp4</code> (1920×1080, 35 seconds, has sound). Reddit picks the thumbnail automatically. If asked, use the poster frame showing the two read-aloud panels.</p>
+
+  <div class="card">
+    <h3>Ad A1 · AI coders · video</h3>
+    <dl class="meta"><dt>Creative</dt><dd><code>hearby-ad-video_2026-10-19.mp4</code></dd><dt>Button</dt><dd>Download</dd><dt>Display URL</dt><dd>hearby.app</dd></dl>
+    <div class="copywrap"><div class="lbl">Copy · Destination URL</div><button class="cp">Copy</button><pre class="copy">https://hearby.app/?ref=ads-a1-video</pre></div>
+    <div class="copywrap"><div class="lbl">Copy · Headline</div><button class="cp">Copy</button><pre class="copy title">Claude Code wrote you four screens. Hearby reads them aloud, minus the asterisks and code dumps. Try it free for 7 days.</pre></div>
+  </div>
+
+  <div class="card">
+    <h3>Ad A2 · AI coders · image</h3>
+    <dl class="meta"><dt>Creative</dt><dd><code>hearby-ad-rewrites_2026-10-19.png</code></dd><dt>Button</dt><dd>Download</dd><dt>Display URL</dt><dd>hearby.app</dd></dl>
+    <div class="copywrap"><div class="lbl">Copy · Destination URL</div><button class="cp">Copy</button><pre class="copy">https://hearby.app/?ref=ads-a2-image</pre></div>
+    <div class="copywrap"><div class="lbl">Copy · Headline</div><button class="cp">Copy</button><pre class="copy title">Select an AI reply, press ⌃⌥S, hear what it says, not the symbols. On-device voice for Mac. 7-day free trial, then $19 once.</pre></div>
+  </div>
+
+  <div class="card">
+    <h3>Ad B1 · Mac users · video</h3>
+    <dl class="meta"><dt>Creative</dt><dd><code>hearby-ad-video_2026-10-19.mp4</code></dd><dt>Button</dt><dd>Download</dd><dt>Display URL</dt><dd>hearby.app</dd></dl>
+    <div class="copywrap"><div class="lbl">Copy · Destination URL</div><button class="cp">Copy</button><pre class="copy">https://hearby.app/?ref=ads-b1-video</pre></div>
+    <div class="copywrap"><div class="lbl">Copy · Headline</div><button class="cp">Copy</button><pre class="copy title">Your Mac's read-aloud spells out every symbol. Hearby reads like a person, on-device. Try it free for 7 days, then $19 once.</pre></div>
+  </div>
+
+  <div class="card">
+    <h3>Ad B2 · Mac users · image</h3>
+    <dl class="meta"><dt>Creative</dt><dd><code>hearby-ad-private_2026-10-19.png</code></dd><dt>Button</dt><dd>Download</dd><dt>Display URL</dt><dd>hearby.app</dd></dl>
+    <div class="copywrap"><div class="lbl">Copy · Destination URL</div><button class="cp">Copy</button><pre class="copy">https://hearby.app/?ref=ads-b2-image</pre></div>
+    <div class="copywrap"><div class="lbl">Copy · Headline</div><button class="cp">Copy</button><pre class="copy title">A natural read-aloud voice that never leaves your Mac. No account, no subscription. Try it free for 7 days, then $19 once.</pre></div>
+  </div>
+
+  <h3>During the week</h3>
+  <ul class="plain">
+    <li><b>Daily (5 minutes):</b> note spend, clicks and purchases for each ad in the scorecard. Reply to ad comments.</li>
+    <li><b>Thu Oct 29, about $40 spent:</b> if one ad group has purchases and the other has none, pause the empty one and raise the other to $10 a day. If neither has purchases yet, compare cost per click instead and only act on a 2-to-1 difference. Within an ad group, once each ad has about 1,000 impressions, pause the one with the clearly lower click-through rate.</li>
+    <li><b>Don't edit running ads.</b> Changing the text or image resets the ad's learning and its numbers. Make a new ad instead.</li>
+  </ul>
+  <div class="note"><b>What to expect:</b> published estimates for a Reddit click range from about $0.30 to $4. That means $70 buys somewhere between 20 and 200 visitors. The numbers will be small, so treat a 2-to-1 difference as a signal and anything closer as a tie.</div>
+</section>
+
+<section>
+  <h2><span class="n">08</span>Last ad week and the scorecard ($30)</h2>
+  <p class="why">Mon Nov 2 to Sat Nov 7: put the last $30 on the ad group and ad with the lowest cost per purchase (or, with too few purchases to compare, the lowest cost per click), at $5 a day for 6 days. If it was a tie, run ad group A's best ad Nov 2–4 and ad group B's best ad Nov 5–7, each at $5 a day, and stop at $100.</p>
+  <div class="tablewrap"><table class="score">
+    <tr><th>Source tag</th><th>Spend</th><th>Clicks</th><th>Cost per click</th><th>Purchases</th><th>Cost per purchase</th></tr>
+    <tr><td>r-vibecoding</td><td>$0</td><td></td><td>–</td><td></td><td>–</td></tr>
+    <tr><td>r-claudecode</td><td>$0</td><td></td><td>–</td><td></td><td>–</td></tr>
+    <tr><td>r-sideproject</td><td>$0</td><td></td><td>–</td><td></td><td>–</td></tr>
+    <tr><td>r-localllama</td><td>$0</td><td></td><td>–</td><td></td><td>–</td></tr>
+    <tr><td>r-cursor</td><td>$0</td><td></td><td>–</td><td></td><td>–</td></tr>
+    <tr><td>r-chatgptcoding</td><td>$0</td><td></td><td>–</td><td></td><td>–</td></tr>
+    <tr><td>r-productivityapps</td><td>$0</td><td></td><td>–</td><td></td><td>–</td></tr>
+    <tr><td>r-claudeai (untagged)</td><td>$0</td><td></td><td>–</td><td></td><td>–</td></tr>
+    <tr><td>r-macapps</td><td>$0</td><td></td><td>–</td><td></td><td>–</td></tr>
+    <tr><td>r-adhdprog</td><td>$0</td><td></td><td>–</td><td></td><td>–</td></tr>
+    <tr><td>hn</td><td>$0</td><td></td><td>–</td><td></td><td>–</td></tr>
+    <tr><td>producthunt</td><td>$0</td><td></td><td>–</td><td></td><td>–</td></tr>
+    <tr><td>macstack</td><td>$0</td><td></td><td>–</td><td></td><td>–</td></tr>
+    <tr><td>ads-a1-video</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>ads-a2-image</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>ads-b1-video</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>ads-b2-image</td><td></td><td></td><td></td><td></td><td></td></tr>
+  </table></div>
+  <p style="font-size:13px;color:var(--muted)">Purchases by tag come from the admin purchases tab; clicks from Reddit, HN and Product Hunt's own numbers. Trial downloads (all sources together, from the GitHub release page): Oct 26 ____ · Oct 29 ____ · Nov 1 ____ · Nov 7 ____</p>
+</section>
+
+<section class="sources">
+  <h2><span class="n">··</span>Sources</h2>
+  <p>Subreddit rules: <a href="https://www.threadotter.com/subreddit-rules/macapps">Thread Otter, r/macapps rules</a> · <a href="https://r.datuan.dev/r/LocalLLaMA/wiki/index">r/LocalLLaMA wiki (mirror)</a> · <a href="https://saascity.io/best-subreddits-for-indie-hackers">SaaS City, subreddits for founders</a> · <a href="https://dev.to/mohsen_karimi_3a93300f7c9/where-to-promote-your-mac-app-for-free-5-places-worth-considering-hid">DEV: where to promote a Mac app</a>. Ad costs and settings: <a href="https://stackmatix.com/blog/reddit-ads-cost-guide-2026">Stackmatix, Reddit ads cost 2026</a> · <a href="https://www.stackmatix.com/blog/reddit-ads-targeting-options-2026">Stackmatix, targeting options 2026</a> · <a href="https://toolradar.com/tools/reddit-ads/pricing">Toolradar, Reddit ads pricing</a> · <a href="https://admakeai.com/blog/reddit-ads-specs">AdMake, Reddit ad specs</a> · <a href="https://www.tryvizup.com/blog/reddit-ad-specs-2026-sizes-formats-and-creative-rules">Vizup, Reddit ad specs 2026</a>. Hacker News: <a href="https://news.ycombinator.com/showhn.html">Show HN guidelines</a>. Product Hunt: <a href="https://help.producthunt.com/">Product Hunt help center</a>. All others are third-party; the Reddit Ads Manager screens and each subreddit's sidebar take precedence.</p>
+</section>
+
+<footer>
+  <span>Hearby Go-to-Market Plan</span>
+  <span>2026-10-22 · v1.4</span>
+  <span>hearby.app</span>
+</footer>
+
+</div>
+<script>
+document.querySelectorAll('button.cp').forEach(function (b) {
+  var pre = b.parentNode.querySelector('pre');
+  b.setAttribute('aria-label', 'Copy ' + b.parentNode.querySelector('.lbl').textContent.replace(/^Copy · /, ''));
+  b.addEventListener('click', function () {
+    var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(pre.textContent).then(done, function () { select(pre); });
+    } else { select(pre); }
+  });
+});
+function select(el) { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+</script>
+</body>
+</html>

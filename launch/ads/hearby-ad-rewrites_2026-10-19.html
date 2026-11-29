@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hearby ad: rewrites</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Martian+Mono:wght@400;500&display=swap">
+<style>
+/* Reddit feed image, 4:3 at 1440x1080. Matches the site's demo panel colors. */
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1440px; height: 1080px; overflow: hidden; }
+body { background: #f3f3f7; color: #1d1b2c; font-family: "Familjen Grotesk", sans-serif; padding: 90px 96px; display: flex; flex-direction: column; justify-content: space-between; }
+h1 { font-size: 88px; line-height: 1.02; letter-spacing: -.02em; font-weight: 700; }
+h1 span { color: #12a57c; }
+.panel { background: #221f33; border-radius: 22px; padding: 18px 44px; box-shadow: 0 30px 60px -30px rgba(30,25,60,.45); }
+.row { display: grid; grid-template-columns: 1.2fr 64px 1fr; align-items: center; padding: 30px 0; border-bottom: 1px solid #36324d; }
+.row:last-child { border-bottom: 0; }
+.src { font: 400 25px/1.35 "Martian Mono", monospace; color: #c9c3ea; overflow-wrap: anywhere; }
+.src i { font-style: normal; color: #f07c98; }
+.arrow { color: #6c6790; font-size: 34px; text-align: center; }
+.out { font-size: 33px; font-weight: 600; color: #fff; }
+.out.none { color: #7ee8c6; font-weight: 500; font-style: italic; }
+.foot { display: flex; align-items: center; gap: 20px; font-size: 30px; font-weight: 600; }
+.foot img { width: 64px; height: 64px; border-radius: 15px; }
+.foot .k { font: 500 24px/1 "Martian Mono", monospace; border: 2px solid #1d1b2c; border-radius: 10px; padding: 10px 14px; margin-left: auto; }
+.foot .m { color: #5d5a73; font-weight: 500; }
+</style>
+</head>
+<body>
+<h1>Hear what your AI meant.<br><span>Not the asterisks.</span></h1>
+<div class="panel">
+  <div class="row"><div class="src"><i>```</i>swift … 40 lines … <i>```</i></div><div class="arrow">→</div><div class="out">“Code block: 40 lines of Swift.”</div></div>
+  <div class="row"><div class="src"><i>**`</i>parseHTMLResponse()<i>`**</i></div><div class="arrow">→</div><div class="out">“parse HTML Response”</div></div>
+  <div class="row"><div class="src">~/Projects/app/main.swift</div><div class="arrow">→</div><div class="out">“main.swift”</div></div>
+  <div class="row"><div class="src"><i>⏺ ⎿ ✅</i></div><div class="arrow">→</div><div class="out none">nothing at all</div></div>
+</div>
+<div class="foot"><img src="../../website/assets/hearby-icon_v1.0.png" alt=""><span>Hearby</span><span class="m">for Mac · hearby.app</span><span class="k">select + ⌃⌥S</span></div>
+</body>
+</html>
