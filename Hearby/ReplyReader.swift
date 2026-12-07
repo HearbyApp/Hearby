@@ -203,6 +203,7 @@ final class ReplyWatcher: @unchecked Sendable {
         snapshots.removeAll { CFEqual($0.scope.element, scope.element) }
         snapshots.append(Snapshot(scope: scope, text: text, taken: Date()))
         if snapshots.count > Self.maxSnapshots { snapshots.removeFirst() }
+        ReplyDebugLog.note("sent: pid=\(pid) kind=\(scope.kind) chars=\(text.count)")
     }
 
     func latestReply(pid: pid_t) async -> Outcome {
@@ -213,6 +214,12 @@ final class ReplyWatcher: @unchecked Sendable {
 
     /// Runs on `queue`.
     private func findReply(pid: pid_t) -> Outcome {
+        let outcome = findReplyUnlogged(pid: pid)
+        if case .reply = outcome {} else { ReplyDebugLog.note("hotkey: pid=\(pid) outcome=\(outcome)") }
+        return outcome
+    }
+
+    private func findReplyUnlogged(pid: pid_t) -> Outcome {
         WindowText.enableAccessibility(pid: pid)
         guard let scope = WindowText.focusedScope(pid: pid) else { return .unreadable }
         // The same text area or page first. Failing that, the last message
@@ -225,8 +232,48 @@ final class ReplyWatcher: @unchecked Sendable {
             }
         guard let snapshot else { return .noMessageSent }
         guard let now = WindowText.text(of: snapshot.scope) else { return .unreadable }
-        guard let reply = ReplyExtractor.reply(before: snapshot.text, after: now) else { return .noReply }
+        let reply = ReplyExtractor.reply(before: snapshot.text, after: now)
+        ReplyDebugLog.dump(kind: snapshot.scope.kind, before: snapshot.text, after: now, reply: reply)
+        guard let reply else { return .noReply }
         return .reply(reply)
+    }
+}
+
+/// Off unless `defaults write app.hearby.Hearby debugReplyLog -bool true`.
+/// Then each send and each ⌃⌥L is noted in ~/Library/Logs/Hearby/replies/,
+/// with the window text before and after and the reply found, so a wrong
+/// reading can be traced without listening. It holds window contents, so it
+/// is for testing only.
+enum ReplyDebugLog {
+    private static var folder: URL? {
+        guard UserDefaults.standard.bool(forKey: "debugReplyLog") else { return nil }
+        let url = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Logs/Hearby/replies", isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    static func note(_ line: String) {
+        guard let folder else { return }
+        let url = folder.appendingPathComponent("log.txt")
+        let entry = "\(ISO8601DateFormatter().string(from: Date())) \(line)\n"
+        if let handle = try? FileHandle(forWritingTo: url) {
+            handle.seekToEndOfFile()
+            handle.write(Data(entry.utf8))
+            try? handle.close()
+        } else {
+            try? entry.write(to: url, atomically: true, encoding: .utf8)
+        }
+    }
+
+    static func dump(kind: WindowText.Scope.Kind, before: String, after: String, reply: String?) {
+        guard let folder else { return }
+        let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+        try? before.write(to: folder.appendingPathComponent("\(stamp)-before.txt"), atomically: true, encoding: .utf8)
+        try? after.write(to: folder.appendingPathComponent("\(stamp)-after.txt"), atomically: true, encoding: .utf8)
+        let spoken = reply.map(SpeechTextCleaner.clean) ?? "(nothing new)"
+        try? spoken.write(to: folder.appendingPathComponent("\(stamp)-reply.txt"), atomically: true, encoding: .utf8)
+        note("hotkey: kind=\(kind) before=\(before.count) after=\(after.count) reply=\(reply?.count ?? 0) files=\(stamp)-*")
     }
 }
 

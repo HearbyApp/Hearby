@@ -86,10 +86,13 @@ echo "==> Running unit tests"
 # status, and a trailing `|| true` resets PIPESTATUS, so a failing suite
 # would sail through unnoticed.
 TESTLOG="$BUILD/tests.log"
+# Tests sign ad hoc: they need no identity, and Xcode's default team may
+# name a certificate this Mac does not have.
 if ! xcodebuild test -project Hearby.xcodeproj \
   -scheme Hearby -configuration Debug \
   -destination 'platform=macOS,arch=arm64' \
-  -derivedDataPath "$BUILD/dd-test" >"$TESTLOG" 2>&1; then
+  -derivedDataPath "$BUILD/dd-test" \
+  CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= >"$TESTLOG" 2>&1; then
   grep -E "error:|XCTAssert.* failed" "$TESTLOG" | head -20 >&2
   echo "FATAL: tests failed — full log at $TESTLOG" >&2
   exit 1
