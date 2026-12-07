@@ -90,6 +90,27 @@ final class PageReaderTests: XCTestCase {
         XCTAssertTrue((extracted["text"] as? String)?.contains("part 40.") == true)
     }
 
+    /// Next.js sends the article as a hidden React segment that a script moves
+    /// into place on the next animation frame, which an off-screen view or a
+    /// background tab never gets. superpowerdaily.com read as its tagline.
+    func testReadsArticlesReactStreamedButNotYetRevealed() async throws {
+        let paragraphs = (1...12).map {
+            "<p>Google began rolling out the update to eligible subscribers on day \($0), and users can change the world as they explore it.</p>"
+        }.joined()
+        let html = """
+        <html><head><title>Google adds live editing</title></head><body>
+        <header><p>Superpower Daily</p><p>The daily AI market read for people tracking models and tools.</p></header>
+        <main><!--$?--><template id="B:4"></template><p>Loading page…</p><!--/$--></main>
+        <div hidden id="S:4"><article><h2>Lead story</h2>\(paragraphs)</article></div>
+        </body></html>
+        """
+        let extracted = try await extract(html)
+        XCTAssertNil(extracted["error"])
+        let text = try XCTUnwrap(extracted["text"] as? String)
+        XCTAssertTrue(text.contains("on day 12,"), text)
+        XCTAssertFalse(text.contains("daily AI market read"), text)
+    }
+
     func testReportsPagesWithoutAnArticle() async throws {
         let extracted = try await extract("<html><body><button>Log in</button></body></html>")
         XCTAssertNotNil(extracted["error"])

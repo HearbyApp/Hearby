@@ -324,6 +324,18 @@ private final class OffscreenPage: NSObject, WKNavigationDelegate {
         // Some sites serve a cut-down page to a user agent without a Safari
         // version in it.
         configuration.applicationNameForUserAgent = "Version/18.0 Safari/605.1.15"
+        // A view that is never on screen never draws a frame, so
+        // requestAnimationFrame callbacks never run. React 19 reveals
+        // streamed content (Next.js article bodies among it) in one, and the
+        // page would stay at its loading placeholder. A timer stands in.
+        configuration.userContentController.addUserScript(WKUserScript(
+            source: """
+                window.requestAnimationFrame = function (cb) {
+                  return setTimeout(function () { cb(performance.now()); }, 16);
+                };
+                window.cancelAnimationFrame = function (id) { clearTimeout(id); };
+                """,
+            injectionTime: .atDocumentStart, forMainFrameOnly: false))
         webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 1280, height: 900), configuration: configuration)
         super.init()
         webView.navigationDelegate = self
