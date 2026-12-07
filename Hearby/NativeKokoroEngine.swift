@@ -190,7 +190,7 @@ final class NativeKokoroEngine: SpeechEngine {
         let sid = Self.voiceTable.first(where: { $0.name == voice })?.sid ?? Self.defaultSid
         var samples: [Float] = []
         var sampleRate: Int32 = 24_000
-        for piece in Self.pieces(of: NumberSpeller.spellOut(text)) {
+        for piece in Self.pieces(of: Homographs.respell(NumberSpeller.spellOut(text))) {
             let audio = tts.generate(text: piece, sid: sid, speed: Float(speed))
             samples += audio.samples
             sampleRate = audio.sampleRate

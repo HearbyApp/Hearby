@@ -39,10 +39,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSUpdateDynamicServices()
 
         // Global hotkeys: ⌃⌥S speak selection, ⌃⌥R read the browser's page,
-        // ⌃⌥X stop. These cover apps the Services menu can't reach (terminal
+        // ⌃⌥L read the last reply in the front window, ⌃⌥X stop. These cover apps the Services menu can't reach (terminal
         // TUIs, VS Code/Electron).
         hotKeys.onSpeak = { [weak self] in self?.speakCurrentSelection() }
         hotKeys.onReadPage = { Task { @MainActor in await PageReader.readFrontPage() } }
+        hotKeys.onReadReply = { Task { @MainActor in await ReplyReader.readLastReply() } }
         hotKeys.onStop = { Task { @MainActor in SpeechController.shared.stop() } }
         hotKeys.install()
         // Lets the hotkey fall back to a just-made copy when the frontmost
@@ -50,6 +51,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task { @MainActor in ClipboardWatcher.shared.start() }
         // "Read This Page" from the menu still means the browser behind it.
         Task { @MainActor in FrontmostApp.shared.start() }
+        // Notes where each sent message ends, for ⌃⌥L.
+        Task { @MainActor in ReplyWatcher.shared.start() }
 
         // Warm up the Kokoro sidecar in the background so the first
         // "Speak Selection" doesn't pay the model-load cost.

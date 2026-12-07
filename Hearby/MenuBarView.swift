@@ -8,6 +8,7 @@ struct MenuBarView: View {
     @ObservedObject var licensing = Licensing.shared
     @AppStorage(SpeakingHUD.enabledKey) private var showHUD = true
     @AppStorage(SpeakingHUD.captionsKey) private var showCaptions = true
+    @AppStorage(ReplyReader.enabledKey) private var listenForReplies = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -93,6 +94,13 @@ struct MenuBarView: View {
             }
 
             Button {
+                Task { await ReplyReader.readLastReply() }
+            } label: {
+                Label("Read Last Reply (⌃⌥L)", systemImage: "text.bubble")
+            }
+            .disabled(!listenForReplies)
+
+            Button {
                 Task { await speech.speakClipboard() }
             } label: {
                 Label("Speak Clipboard (test)", systemImage: "doc.on.clipboard")
@@ -144,8 +152,13 @@ struct MenuBarView: View {
                 .toggleStyle(.checkbox)
                 .font(.callout)
                 .disabled(!showHUD)
+            // Off means Hearby stops noting what windows held when a message
+            // was sent, for anyone who would rather it did not look.
+            Toggle("Listen for replies (⌃⌥L)", isOn: $listenForReplies)
+                .toggleStyle(.checkbox)
+                .font(.callout)
 
-            Text("Select text in any app, then press ⌃⌥S (speak) / ⌃⌥X (stop). In Safari or Chrome, ⌃⌥R opens the article in a reader and reads it. Native apps also get right-click → Services → “Speak Selection”.")
+            Text("Select text in any app, then press ⌃⌥S (speak) / ⌃⌥X (stop). In Safari or Chrome, ⌃⌥R opens the article in a reader and reads it. After you send a message in a terminal or chat, ⌃⌥L reads the reply. Native apps also get right-click → Services → “Speak Selection”.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
