@@ -148,8 +148,31 @@ enum SelectionGrabber {
         // nil means the app does not expose its selection, so ⌘C is the only
         // way to find out. An empty string means it does and nothing is
         // selected: ⌘C would only beep and burn the full poll timeout.
-        if axText == nil, let text = await copiedSelection(), !text.isEmpty { return text }
+        // Except in Electron apps: VS Code's integrated terminal (and
+        // Cursor's, Windsurf's) focuses a hidden helper textarea that always
+        // reports "" while the real selection lives in the terminal canvas.
+        if shouldTryCopy(axText: axText, frontmostIsElectron: frontmostIsElectron()),
+           let text = await copiedSelection(), !text.isEmpty { return text }
         return ClipboardWatcher.shared.recentText(within: recentCopyWindow)
+    }
+
+    nonisolated static func shouldTryCopy(axText: String?, frontmostIsElectron: Bool) -> Bool {
+        guard let axText else { return true }
+        return axText.isEmpty && frontmostIsElectron
+    }
+
+    private static var electronCache: [URL: Bool] = [:]
+
+    /// Electron apps ship their runtime inside the bundle; that is the one
+    /// reliable marker, and it covers VS Code forks without a bundle-ID list.
+    private static func frontmostIsElectron() -> Bool {
+        guard let url = NSWorkspace.shared.frontmostApplication?.bundleURL else { return false }
+        if let cached = electronCache[url] { return cached }
+        let framework = url.appendingPathComponent(
+            "Contents/Frameworks/Electron Framework.framework")
+        let isElectron = FileManager.default.fileExists(atPath: framework.path)
+        electronCache[url] = isElectron
+        return isElectron
     }
 
     private static func axSelectedText() -> String? {
